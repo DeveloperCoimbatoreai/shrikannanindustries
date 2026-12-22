@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Globe } from 'lucide-react';
+import { Phone, Mail, MapPin, Globe, Instagram, Facebook } from 'lucide-react';
 import { BRAND } from '../data/catalogue';
 
 export default function Footer() {
@@ -9,29 +9,52 @@ export default function Footer() {
         <div className="grid gap-12 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5">
-            <Link to="/" className="inline-flex items-center gap-3.5">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-3.5 rounded-xl border border-[#2C2A27]/10 bg-[#F7F2E8] px-4 py-3 shadow-[0_6px_20px_rgba(44,42,39,0.05)]"
+            >
               <img
                 src="/images/logo.png"
                 alt="Shri Kannan Industries"
-                className="h-12 w-12 object-contain mix-blend-multiply"
+                className="h-14 w-14 shrink-0 object-contain mix-blend-multiply"
               />
-              <div>
-                <p className="font-serif text-2xl font-semibold text-[#14769B] leading-none">
+              <div className="flex h-14 flex-col justify-between py-0.5">
+                <p className="font-serif text-[25px] font-semibold leading-none tracking-tight text-[#14769B]">
                   {BRAND.name}
                 </p>
-                <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.2em] text-[#5C564E]">
+                <p className="text-[11px] font-semibold uppercase leading-none tracking-[0.18em] text-[#14769B]">
                   &amp; {BRAND.interiorUnit}
                 </p>
               </div>
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#5C564E]">
-              25+ years of factory-direct custom steel and wooden furniture manufacturing
-              and turnkey interior solutions in Coimbatore.{' '}
+              25+ years of factory-direct custom interior and wooden furniture
+              manufacturing and turnkey interior solutions in South India.{' '}
               <span className="italic text-[#2C2A27]">{BRAND.tagline}.</span>
             </p>
-            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#D93829]/30 bg-[#F7F2E8] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D93829]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D93829]" />
-              25+ Years of Excellence
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D93829]/30 bg-[#F7F2E8] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D93829]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D93829]" />
+                25+ Years of Excellence
+              </div>
+              <a
+                href={BRAND.instagram}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Shri Kannan Industries Instagram"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#14769B]/25 bg-[#F7F2E8] text-[#14769B] transition-colors hover:bg-[#14769B] hover:text-[#F7F2E8]"
+              >
+                <Instagram className="h-4 w-4" />
+              </a>
+              <a
+                href={BRAND.facebook}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Shri Kannan Industries Facebook"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#14769B]/25 bg-[#F7F2E8] text-[#14769B] transition-colors hover:bg-[#14769B] hover:text-[#F7F2E8]"
+              >
+                <Facebook className="h-4 w-4" />
+              </a>
             </div>
           </div>
 
@@ -79,17 +102,21 @@ export default function Footer() {
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#14769B]" />
                 <span>{BRAND.address}</span>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-[#14769B]" />
-                <span>
+              <li className="flex items-start gap-2.5">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#14769B]" />
+                <div className="flex flex-wrap gap-x-2 gap-y-0.5">
                   <a href="tel:+919750696000" className="hover:text-[#14769B]">
                     {BRAND.phones[0]}
-                  </a>{' '}
-                  |{' '}
+                  </a>
+                  <span>|</span>
                   <a href="tel:+919750698000" className="hover:text-[#14769B]">
                     {BRAND.phones[1]}
                   </a>
-                </span>
+                  <span>|</span>
+                  <a href="tel:+919750626000" className="hover:text-[#14769B]">
+                    {BRAND.phones[2]}
+                  </a>
+                </div>
               </li>
               <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#14769B]" />

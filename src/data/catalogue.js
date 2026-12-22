@@ -6,10 +6,12 @@ export const BRAND = {
   promise: 'Right Price for Right Quality',
   address:
     '18/2, Bharathi Nagar, 4th Cross Extension, F.C.I. Road, Ganapathy, Coimbatore – 641006',
-  phones: ['+91 97506 96000', '+91 97506 98000'],
+  phones: ['+91 97506 96000', '+91 97506 98000', '+91 97506 26000'],
   emails: ['shrikannanindustries@gmail.com', 'info@kannanfurniture.com'],
   website: 'https://www.kannanfurniture.com',
   websiteLabel: 'www.kannanfurniture.com',
+  instagram: 'https://www.instagram.com/shrikannanindustries/?hl=en',
+  facebook: 'https://www.facebook.com/profile.php?id=61555847833347',
 };
 
 export const MARQUEE_ITEMS = [
@@ -17,8 +19,8 @@ export const MARQUEE_ITEMS = [
   'Factory-Direct Pricing',
   'Custom Materials & Colours',
   'Right Price for Right Quality',
-  '100% Factory-Made in Coimbatore',
-  'Steel & Wooden Craftsmanship',
+  '100% Factory-Made in South India',
+  'Wooden & Interior Craftsmanship',
 ];
 
 export const COMMERCIAL_CATEGORIES = [
@@ -69,7 +71,7 @@ export const COMMERCIAL_ITEMS = [
     id: 'off-comp-5',
     title: 'Compact Computer Desk',
     category: 'Office Furniture',
-    subtitle: 'Powder-Coated Steel Frame',
+    subtitle: 'Reinforced Frame',
     description: 'Durable computer table with keyboard slider and three-drawer side unit.',
     image: '/images/office/5.jpg',
     tag: 'Custom Size',
@@ -96,8 +98,8 @@ export const COMMERCIAL_ITEMS = [
     id: 'off-ws-8',
     title: 'Open-Plan Team Desk',
     category: 'Office Furniture',
-    subtitle: 'Steel Leg Architecture',
-    description: 'Minimalist powder-coated steel frame paired with scratch-resistant tabletops.',
+    subtitle: 'Minimalist Leg Architecture',
+    description: 'Minimalist architectural frame paired with scratch-resistant tabletops.',
     image: '/images/office/8.jpg',
     tag: 'New',
   },
@@ -123,7 +125,7 @@ export const COMMERCIAL_ITEMS = [
     id: 'sch-lib-2',
     title: 'Library Reading & Storage',
     category: 'School & College',
-    subtitle: 'Glass-Door Steel & Wood',
+    subtitle: 'Glass-Door Wood Shelving',
     description: 'Built-to-last library shelving and study carrels finished in warm wood tones.',
     image: '/images/school/2.jpg',
     tag: 'Custom Layout',
@@ -141,7 +143,7 @@ export const COMMERCIAL_ITEMS = [
     id: 'sch-desk-4',
     title: 'Classroom Lab Bench',
     category: 'School & College',
-    subtitle: 'Heavy-Gauge Steel & Board',
+    subtitle: 'Heavy-Duty Engineered Board',
     description: 'Reinforced benches crafted to withstand years of academic daily use.',
     image: '/images/school/4.jpeg',
     tag: 'Factory Direct',
@@ -159,7 +161,7 @@ export const COMMERCIAL_ITEMS = [
     id: 'chr-stud-2',
     title: 'Student Writing-Pad Chair',
     category: 'Chairs',
-    subtitle: 'Tubular Steel Frame',
+    subtitle: 'Contoured Academic Frame',
     description: 'Compact lecture hall chair with laminated swivel writing tablet.',
     image: '/images/school/6.jpg',
     tag: 'Institutional',

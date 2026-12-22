@@ -8,7 +8,7 @@ const STORY_SLIDES = [
   {
     eyebrow: 'Two Units, One Standard',
     title: 'Shri Kannan Industries & K Associates Interior',
-    body: 'With over 25 years of hands-on manufacturing experience, we specialize in durable, factory-made steel and wooden furniture for offices, institutions, and residences.',
+    body: 'With over 25 years of hands-on manufacturing experience, we specialize in durable, factory-made wooden furniture and custom interiors for offices, institutions, and residences.',
     image: '/images/interior/2.jpg',
     alt: 'Custom shelving and joinery by K Associates Interior',
   },
@@ -22,21 +22,21 @@ const STORY_SLIDES = [
   {
     eyebrow: 'Culinary Spaces',
     title: 'Warm Teak & Matte Modular Kitchens',
-    body: 'Tailored cabinetry, soft-close hardware, and moisture-resistant core boards crafted in our Coimbatore facility to match your exact floor plan.',
+    body: 'Tailored cabinetry, soft-close hardware, and moisture-resistant core boards crafted in our South India facility to match your exact floor plan.',
     image: '/images/interior/5.jpg',
     alt: 'Modular kitchen interior finish',
   },
   {
     eyebrow: 'Bespoke Living',
     title: 'Floor-to-Ceiling Custom Wardrobes',
-    body: 'Maximize every inch with dual-tone sliding and hinged wardrobes finished in customer-selected laminates, veneers, and brushed steel accents.',
+    body: 'Maximize every inch with dual-tone sliding and hinged wardrobes finished in customer-selected laminates, veneers, and refined architectural accents.',
     image: '/images/home/1.jpg',
     alt: 'Custom wooden wardrobe',
   },
   {
     eyebrow: 'Academic Institutions',
     title: 'Heavy-Duty School & College Systems',
-    body: 'Trusted by campuses across Tamil Nadu for library reading carrels, laboratory benches, computer labs, and tubular steel student seating.',
+    body: 'Trusted by campuses across South India for library reading carrels, laboratory benches, computer labs, and ergonomic student seating.',
     image: '/images/school/2.jpg',
     alt: 'Institutional library shelving and desks',
   },
@@ -54,19 +54,19 @@ const TIMELINE = [
     step: '01',
     title: 'Consultation & Selection',
     description:
-      'Share your floor plan or reference ideas. Choose exact dimensions, wood veneers, matte laminates, steel gauges, and colour accents.',
+      'Share your floor plan or reference ideas. Choose exact dimensions, wood veneers, matte laminates, core boards, and colour accents.',
   },
   {
     step: '02',
     title: 'Precision Factory Manufacturing',
     description:
-      'Every component is cut, welded, laminated, and finished in-house at our Ganapathy, Coimbatore manufacturing unit.',
+      'Every component is precision-cut, laminated, edge-banded, and finished in-house at our South India manufacturing unit.',
   },
   {
     step: '03',
     title: 'Quality Check',
     description:
-      'Rigorous inspection of joinery strength, edge-banding finish, hardware alignment, and powder-coating durability before dispatch.',
+      'Rigorous inspection of joinery strength, edge-banding finish, hardware alignment, and surface durability before dispatch.',
   },
   {
     step: '04',
@@ -80,7 +80,7 @@ const VALUES = [
   {
     num: '01',
     title: 'Honesty in Materials',
-    body: 'We never compromise on core boards, steel thickness, or hardware brands. You always know exactly what goes into your furniture.',
+    body: 'We never compromise on core boards, wood quality, or hardware brands. You always know exactly what goes into your furniture.',
     image: '/images/principles/01-materials.jpg',
   },
   {
@@ -98,19 +98,19 @@ const VALUES = [
   {
     num: '04',
     title: 'Precision Engineering',
-    body: 'Over 25 years of steel fabrication and woodworking expertise ensures tight joinery tolerances and rock-solid daily durability.',
+    body: 'Over 25 years of custom woodworking and interior expertise ensures tight joinery tolerances and rock-solid daily durability.',
     image: '/images/principles/04-precision.jpg',
   },
   {
     num: '05',
     title: 'On-Time Delivery & Installation',
-    body: 'From our Coimbatore factory floor to your home or campus, our own trained team handles transport and clean installation.',
+    body: 'From our South India factory floor to your home or campus, our own trained team handles transport and clean installation.',
     image: '/images/principles/05-delivery.jpg',
   },
   {
     num: '06',
     title: 'Enduring Partnerships',
-    body: 'We build lasting relationships with homeowners, architects, corporations, and educational institutions across Tamil Nadu.',
+    body: 'We build lasting relationships with homeowners, architects, corporations, and educational institutions across South India.',
     image: '/images/principles/06-partnerships.jpg',
   },
 ];
@@ -154,31 +154,44 @@ export default function About() {
 
   return (
     <PageShell>
-      {/* Page Hero with 85% Opacity Background Image — Sticky Stacking Layer */}
+      {/* Page Hero — Seamless Full-Width Image + Smooth Cream Gradient on Left */}
       <section className="sticky top-0 z-10 overflow-hidden bg-[#F7F2E8] py-20 md:py-28">
-        <div className="pointer-events-none absolute inset-0">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src="/images/hero-luxury.jpg"
+            src="/images/about-experience-bg.jpg"
             alt=""
             aria-hidden="true"
             decoding="async"
-            className="h-full w-full object-cover opacity-[0.85]"
+            className="h-full w-full scale-[1.14] origin-top-left object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#F7F2E8]/88 via-[#F7F2E8]/68 to-[#F7F2E8]/35" />
+          <div
+            className="hidden md:block absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, #F7F2E8 0%, #F7F2E8 36%, rgba(247,242,232,0.82) 52%, rgba(247,242,232,0.15) 80%, rgba(247,242,232,0.04) 100%)',
+            }}
+          />
+          <div
+            className="md:hidden absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, #F7F2E8 0%, rgba(247,242,232,0.96) 55%, rgba(247,242,232,0.82) 100%)',
+            }}
+          />
         </div>
         <div className="rj-container relative z-10">
           <Reveal>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
-              Our Heritage • Est. 25+ Years Ago
+              Our Experience • Est. 25+ Years Ago
             </p>
             <h1 className="mt-3 max-w-3xl font-serif text-5xl font-medium leading-[1.08] text-[#14769B] md:text-6xl">
-              Crafted in Coimbatore, Built for Generations.
+              Crafted in South India, Built for Generations.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#5C564E] md:text-lg">
-              What began as a dedicated steel and wooden furniture manufacturing unit at
-              Shri Kannan Industries has grown into a full-spectrum furniture and turnkey
-              interior studio—serving homes, corporate offices, schools, and colleges across
-              Tamil Nadu.
+              What began as a dedicated wooden furniture manufacturing unit at Shri
+              Kannan Industries has grown into a full-spectrum furniture and turnkey
+              interior studio—serving homes, corporate offices, schools, and colleges
+              across South India.
             </p>
           </Reveal>
         </div>
@@ -237,7 +250,7 @@ export default function About() {
                 {[
                   '100% factory-made custom dimensions',
                   'Customer-selected colours, laminates & raw materials',
-                  'Direct Coimbatore factory pricing & installation',
+                  'Direct factory pricing & installation across South India',
                 ].map((pt) => (
                   <li key={pt} className="flex items-center gap-2.5">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#14769B]" />
@@ -267,42 +280,52 @@ export default function About() {
         </div>
       </section>
 
-      {/* The Factory Advantage — Unique 85% BG + Stacking / Overlapping Cards */}
+      {/* The Factory Advantage — Seamless Full-Width Image + Smooth Cream Gradient on Left */}
       <section className="relative z-20 border-b border-[#2C2A27]/10 bg-[#F7F2E8] py-24 md:py-32">
-        {/* Unique Background Image at 85% Opacity */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src="/images/principles/04-precision.jpg"
+            src="/images/factory-advantage-bg.jpg"
             alt=""
             aria-hidden="true"
             decoding="async"
             loading="lazy"
-            className="h-full w-full object-cover opacity-[0.85]"
+            className="h-full w-full scale-[1.14] origin-top-left object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#F7F2E8]/72 via-[#F7F2E8]/45 to-[#F7F2E8]/75" />
+          <div
+            className="hidden md:block absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, #F7F2E8 0%, #F7F2E8 36%, rgba(247,242,232,0.82) 52%, rgba(247,242,232,0.15) 80%, rgba(247,242,232,0.04) 100%)',
+            }}
+          />
+          <div
+            className="md:hidden absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, #F7F2E8 0%, rgba(247,242,232,0.96) 55%, rgba(247,242,232,0.82) 100%)',
+            }}
+          />
         </div>
 
         <div className="rj-container relative z-10">
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-            {/* Sticky Editorial Intro */}
-            <div className="lg:col-span-5">
-              <div className="lg:sticky lg:top-28">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
-                  The Factory Advantage
-                </p>
-                <h2 className="mt-2 font-serif text-4xl font-medium leading-tight text-[#14769B] md:text-5xl">
-                  From Idea to Installation
-                </h2>
-                <p className="mt-5 max-w-md text-sm leading-relaxed text-[#2C2A27]/85 md:text-base">
-                  Every custom piece moves through four disciplined stages inside our
-                  Ganapathy, Coimbatore manufacturing unit—ensuring precision fit,
-                  honest materials, and effortless handover.
-                </p>
-              </div>
-            </div>
+          <div className="max-w-xl">
+            {/* Editorial Intro — Top Left */}
+            <Reveal className="mb-12">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
+                The Factory Advantage
+              </p>
+              <h2 className="mt-2 font-serif text-4xl font-medium leading-tight text-[#14769B] md:text-5xl">
+                From Idea to Installation
+              </h2>
+              <p className="mt-5 text-sm leading-relaxed text-[#2C2A27]/85 md:text-base">
+                Every custom piece moves through four disciplined stages inside our
+                manufacturing unit—ensuring precision fit, honest materials, and
+                effortless handover.
+              </p>
+            </Reveal>
 
-            {/* Stacking / Overlapping Step Cards */}
-            <div className="space-y-8 lg:col-span-7">
+            {/* Stacking / Overlapping Step Cards — Directly Under Intro on Left */}
+            <div className="space-y-6">
               {TIMELINE.map((item, idx) => (
                 <motion.div
                   key={item.step}
@@ -310,16 +333,16 @@ export default function About() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.65, delay: idx * 0.05, ease: EASE_EDITORIAL }}
-                  style={{ top: `${104 + idx * 26}px` }}
-                  className="sticky rounded-3xl border border-[#2C2A27]/12 bg-[#F7F2E8]/96 p-8 shadow-[0_24px_60px_rgba(44,42,39,0.1)] backdrop-blur-md md:p-10"
+                  style={{ top: `${104 + idx * 24}px` }}
+                  className="sticky rounded-3xl border border-[#2C2A27]/12 bg-[#F7F2E8]/96 p-7 shadow-[0_24px_60px_rgba(44,42,39,0.1)] backdrop-blur-md md:p-9"
                 >
                   <span className="font-serif text-4xl font-semibold text-[#14769B]/40">
                     {item.step}
                   </span>
-                  <h3 className="mt-4 font-serif text-3xl font-medium text-[#0E4F69]">
+                  <h3 className="mt-3 font-serif text-2xl font-medium text-[#0E4F69] md:text-3xl">
                     {item.title}
                   </h3>
-                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#5C564E] md:text-base">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#5C564E] md:text-base">
                     {item.description}
                   </p>
                 </motion.div>
@@ -342,7 +365,7 @@ export default function About() {
           </Reveal>
 
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-            {/* Sticky Visual Frame */}
+            {/* Sticky Visual Frame (Clean — no Principle 06/06 overlay) */}
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-28">
                 <div className="overflow-hidden rounded-2xl bg-[#F7F2E8] p-2.5 shadow-[0_24px_60px_rgba(44,42,39,0.09)]">
@@ -359,17 +382,6 @@ export default function About() {
                         className="catalogue-img h-full w-full object-cover"
                       />
                     </AnimatePresence>
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#1E1C19]/70 via-transparent to-transparent" />
-                    <div className="absolute inset-x-4 bottom-4 flex items-end justify-between text-[#F7F2E8]">
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F7F2E8]/80">
-                          Principle {VALUES[activePrinciple].num} / 0{VALUES.length}
-                        </p>
-                        <p className="mt-0.5 font-serif text-2xl">
-                          {VALUES[activePrinciple].title}
-                        </p>
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -417,7 +429,7 @@ export default function About() {
               to="/contact"
               className="inline-flex items-center gap-2 rounded-full bg-[#14769B] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#F7F2E8] transition-colors hover:bg-[#0E4F69]"
             >
-              Visit Our Coimbatore Factory
+              Visit Our Factory
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Reveal>

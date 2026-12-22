@@ -12,19 +12,13 @@ export default function HomeInteriors() {
     <PageShell>
       {/* Gallery Masonry Grid */}
       <section className="rj-container pt-14 pb-20 md:pt-20 md:pb-28">
-        <Reveal className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
-              Completed Spaces
-            </p>
-            <h2 className="mt-2 font-serif text-4xl font-medium text-[#14769B] md:text-5xl">
-              Interior &amp; Home Gallery
-            </h2>
-          </div>
-          <p className="max-w-sm text-sm text-[#5C564E]">
-            Click any photograph to view it full-screen. All projects are factory-built
-            and installed by our in-house Coimbatore team.
+        <Reveal className="mb-12">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
+            Completed Spaces
           </p>
+          <h2 className="mt-2 font-serif text-4xl font-medium text-[#14769B] md:text-5xl">
+            Interior &amp; Home Gallery
+          </h2>
         </Reveal>
 
         <div className="grid grid-cols-2 gap-3.5 sm:gap-6 md:grid-cols-3">

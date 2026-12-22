@@ -61,7 +61,7 @@ export default function Header() {
             <span className="block font-serif text-lg font-semibold tracking-tight text-[#14769B]">
               Shri Kannan
             </span>
-            <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-[#5C564E]">
+            <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-[#14769B]">
               Industries
             </span>
           </div>

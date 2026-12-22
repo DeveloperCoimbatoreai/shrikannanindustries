@@ -47,7 +47,7 @@ const STACKING_CARDS = [
     stat: '100%',
     title: 'Custom Selection',
     description:
-      'Every dimension, laminate shade, Malabar teak veneer, and powder-coated steel finish is tailored specifically to your room and taste.',
+      'Every dimension, laminate shade, Malabar teak veneer, and architectural finish is tailored specifically to your room and taste.',
   },
   {
     num: '02',
@@ -55,7 +55,7 @@ const STACKING_CARDS = [
     stat: '25+',
     title: 'Years Factory Precision',
     description:
-      'Engineered directly inside our Ganapathy, Coimbatore facility—eliminating middlemen and guaranteeing architectural-grade joinery.',
+      'Engineered directly inside our factory facility—eliminating middlemen and guaranteeing architectural-grade joinery.',
   },
   {
     num: '03',
@@ -155,9 +155,9 @@ export default function Home() {
               transition={{ duration: 0.85, delay: 0.14, ease: EASE_EDITORIAL }}
               className="mt-6 max-w-lg text-base leading-relaxed text-[#F7F2E8]/85 sm:text-lg"
             >
-              25+ Years of Factory-Made Custom Furniture &amp; Interiors in Coimbatore.
-              Crafted in steel and wood—tailored in design, colour, and raw materials to
-              fit your space flawlessly.
+              25+ Years of Factory-Made Custom Furniture &amp; Interiors in South India.
+              Crafted in wood—tailored in design, colour, and raw materials to fit your
+              space flawlessly.
             </motion.p>
 
             <motion.div
@@ -231,19 +231,13 @@ export default function Home() {
 
       {/* Category Showcase (Asymmetric Grid) */}
       <section className="rj-container py-20 md:py-28">
-        <Reveal className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
-              Our Collections
-            </p>
-            <h2 className="mt-2 font-serif text-4xl font-medium text-[#14769B] md:text-5xl">
-              Four Pillars of Craft
-            </h2>
-          </div>
-          <p className="max-w-md text-sm leading-relaxed text-[#5C564E]">
-            From corporate boardrooms and academic institutions to complete residential
-            interiors, every piece is engineered in our Ganapathy factory.
+        <Reveal className="mb-12">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
+            Our Collections
           </p>
+          <h2 className="mt-2 font-serif text-4xl font-medium text-[#14769B] md:text-5xl">
+            Four Pillars of Craft
+          </h2>
         </Reveal>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
@@ -283,51 +277,61 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Factory-Direct Precision — 4K Mid-Low Opacity BG + Stacking Cards */}
+      {/* Factory-Direct Precision — Seamless Flipped Image on Right + Left Intro & Stacking Cards */}
       <section className="relative border-y border-[#2C2A27]/10 bg-[#EFE8DA] py-24 md:py-32">
-        {/* Background 4K Texture at 85% Opacity */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src="/images/factory-precision-bg.jpg"
+            src="/images/factory-precision-bedroom.jpg"
             alt=""
             aria-hidden="true"
             decoding="async"
             loading="lazy"
-            className="h-full w-full object-cover opacity-[0.85]"
+            className="h-full w-full -scale-x-100 object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#EFE8DA]/50 via-[#EFE8DA]/25 to-[#EFE8DA]/55" />
+          <div
+            className="hidden md:block absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, #EFE8DA 0%, #EFE8DA 36%, rgba(239,232,218,0.84) 52%, rgba(239,232,218,0.16) 80%, rgba(239,232,218,0.04) 100%)',
+            }}
+          />
+          <div
+            className="md:hidden absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, #EFE8DA 0%, rgba(239,232,218,0.96) 55%, rgba(239,232,218,0.82) 100%)',
+            }}
+          />
         </div>
 
         <div className="rj-container relative z-10">
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-            {/* Sticky Editorial Intro */}
-            <div className="lg:col-span-5">
-              <div className="lg:sticky lg:top-28">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
-                  Why Shri Kannan Industries
-                </p>
-                <h2 className="mt-3 font-serif text-4xl font-medium leading-tight text-[#14769B] md:text-5xl">
-                  Factory-Direct Precision
-                </h2>
-                <p className="mt-5 max-w-md text-sm leading-relaxed text-[#5C564E] md:text-base">
-                  Create beyond off-the-shelf furniture. Every piece is crafted inside
-                  our Coimbatore factory to match your exact architecture, material
-                  selection, and finish palette.
-                </p>
-                <div className="mt-8">
-                  <Link
-                    to="/about"
-                    className="editorial-link text-xs font-semibold uppercase tracking-[0.16em] text-[#0E4F69]"
-                  >
-                    Discover Our Factory Process
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
+          <div className="max-w-xl">
+            {/* Editorial Intro — Top Left */}
+            <Reveal className="mb-12">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
+                Why Shri Kannan Industries
+              </p>
+              <h2 className="mt-3 font-serif text-4xl font-medium leading-tight text-[#14769B] md:text-5xl">
+                Factory-Direct Precision
+              </h2>
+              <p className="mt-5 text-sm leading-relaxed text-[#5C564E] md:text-base">
+                Create beyond off-the-shelf furniture. Every piece is crafted inside
+                our factory to match your exact architecture, material selection, and
+                finish palette.
+              </p>
+              <div className="mt-7">
+                <Link
+                  to="/about"
+                  className="editorial-link text-xs font-semibold uppercase tracking-[0.16em] text-[#0E4F69]"
+                >
+                  Discover Our Factory Process
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
-            </div>
+            </Reveal>
 
-            {/* Stacking / Overlapping Cards */}
-            <div className="space-y-8 lg:col-span-7">
+            {/* Stacking / Overlapping Cards — Directly Under Intro on Left */}
+            <div className="space-y-6">
               {STACKING_CARDS.map((card, idx) => {
                 const Icon = card.icon;
                 return (
@@ -337,8 +341,8 @@ export default function Home() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.25 }}
                     transition={{ duration: 0.65, delay: idx * 0.06, ease: EASE_EDITORIAL }}
-                    style={{ top: `${108 + idx * 28}px` }}
-                    className="sticky rounded-3xl border border-[#2C2A27]/12 bg-[#F7F2E8]/96 p-8 shadow-[0_24px_60px_rgba(44,42,39,0.09)] backdrop-blur-md md:p-10"
+                    style={{ top: `${104 + idx * 24}px` }}
+                    className="sticky rounded-3xl border border-[#2C2A27]/12 bg-[#F7F2E8]/96 p-7 shadow-[0_24px_60px_rgba(44,42,39,0.09)] backdrop-blur-md md:p-9"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
@@ -353,10 +357,10 @@ export default function Home() {
                         {card.stat}
                       </span>
                     </div>
-                    <h3 className="mt-7 font-serif text-3xl font-medium text-[#2C2A27]">
+                    <h3 className="mt-6 font-serif text-2xl font-medium text-[#2C2A27] md:text-3xl">
                       {card.title}
                     </h3>
-                    <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#5C564E] md:text-base">
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#5C564E] md:text-base">
                       {card.description}
                     </p>
                   </motion.div>

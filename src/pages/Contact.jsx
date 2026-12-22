@@ -117,6 +117,9 @@ export default function Contact() {
                       <a href="tel:+919750698000" className="hover:text-[#14769B]">
                         {BRAND.phones[1]}
                       </a>
+                      <a href="tel:+919750626000" className="hover:text-[#14769B]">
+                        {BRAND.phones[2]}
+                      </a>
                     </div>
                   </div>
                 </li>
@@ -319,7 +322,7 @@ export default function Contact() {
                         type="text"
                         value={form.materialNotes}
                         onChange={handleChange}
-                        placeholder="e.g., Warm Teak, Matte Walnut, Steel"
+                        placeholder="e.g., Warm Teak, Matte Walnut, Ivory Oak"
                         className="w-full rounded-xl border border-[#2C2A27]/15 bg-[#EFE8DA]/45 px-4 py-3 text-sm text-[#2C2A27] placeholder:text-[#5C564E]/60 outline-none transition-colors focus:border-[#14769B] focus:bg-[#F7F2E8]"
                       />
                     </div>
