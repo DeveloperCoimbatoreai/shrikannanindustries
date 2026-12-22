@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.rar
+*.zip
+ere*.jpeg
+uiu*.jpeg
+Gemini_Generated_Image_*.png

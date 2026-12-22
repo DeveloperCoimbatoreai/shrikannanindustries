@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #F7F2E8;
+  --color-sand: #EFE8DA;
+  --color-sand-deep: #E5DBCA;
+  --color-cerulean: #14769B;
+  --color-slate-teal: #0E4F69;
+  --color-crimson: #D93829;
+  --color-charcoal: #2C2A27;
+  --color-charcoal-muted: #5C564E;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #F7F2E8;
+    color: #2C2A27;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F7F2E8;
+    color: #2C2A27;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Global editorial container margins — 8% desktop */
+.rj-container {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+@media (min-width: 768px) {
+  .rj-container {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rj-container {
+    padding-left: 4%;
+    padding-right: 4%;
+  }
+}
+
+/* Enhanced luxury catalogue photography grading + silky smooth hover */
+.catalogue-img {
+  filter: contrast(1.06) saturate(1.08) brightness(1.01);
+  transform: scale(1) translateZ(0);
+  will-change: transform, filter;
+  transition:
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .catalogue-img,
+.catalogue-img:hover {
+  transform: scale(1.06) translateZ(0);
+  filter: contrast(1.1) saturate(1.16) brightness(1.04);
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Smooth animated underline */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
