@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import Home from './pages/Home';
-import About from './pages/About';
-import Commercial from './pages/Commercial';
-import HomeInteriors from './pages/HomeInteriors';
-import Contact from './pages/Contact';
+import Header from './views/components/Header';
+import Footer from './views/components/Footer';
+import HomeView from './views/pages/HomeView';
+import AboutView from './views/pages/AboutView';
+import CommercialView from './views/pages/CommercialView';
+import HomeInteriorsView from './views/pages/HomeInteriorsView';
+import ContactView from './views/pages/ContactView';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -27,11 +27,11 @@ export default function App() {
       <div className="flex-1">
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/commercial" element={<Commercial />} />
-            <Route path="/home-interiors" element={<HomeInteriors />} />
-            <Route path="/contact" element={<Contact />} />
+            <Route path="/" element={<HomeView />} />
+            <Route path="/about" element={<AboutView />} />
+            <Route path="/commercial" element={<CommercialView />} />
+            <Route path="/home-interiors" element={<HomeInteriorsView />} />
+            <Route path="/contact" element={<ContactView />} />
           </Routes>
         </AnimatePresence>
       </div>

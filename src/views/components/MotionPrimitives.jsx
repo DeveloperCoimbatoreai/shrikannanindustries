@@ -1,5 +1,4 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
+import { motion } from 'framer-motion';
 
 export const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
 
@@ -14,27 +13,6 @@ export function Reveal({ children, delay = 0, y = 24, className = '' }) {
     >
       {children}
     </motion.div>
-  );
-}
-
-export function ParallaxImage({ src, alt, className = '', imgClassName = '' }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], ['-6%', '6%']);
-
-  return (
-    <div ref={ref} className={`relative overflow-hidden ${className}`}>
-      <motion.img
-        src={src}
-        alt={alt}
-        style={{ y, scale: 1.12 }}
-        className={`h-full w-full object-cover ${imgClassName}`}
-        loading="lazy"
-      />
-    </div>
   );
 }
 

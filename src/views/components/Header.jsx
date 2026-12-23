@@ -1,75 +1,33 @@
-import { useState, useEffect } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { useHeaderViewModel } from '../../viewmodels/useHeaderViewModel';
 import { EASE_EDITORIAL } from './MotionPrimitives';
 
-const NAV_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
-  { to: '/commercial', label: 'Commercial' },
-  { to: '/home-interiors', label: 'Home Interiors' },
-  { to: '/contact', label: 'Contact' },
-];
-
 export default function Header() {
-  const [scrolled, setScrolled] = useState(false);
-  const [pastHero, setPastHero] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const location = useLocation();
-  const isHome = location.pathname === '/';
-
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      setPastHero(window.scrollY > window.innerHeight * 0.72);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [location.pathname]);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
-
-  const hiddenInHero = isHome && !pastHero;
+  const { brand, navLinks, scrolled, menuOpen, toggleMenu } = useHeaderViewModel();
 
   return (
     <header
-      className={`${
-        isHome ? 'fixed inset-x-0 top-0' : 'sticky top-0'
-      } z-50 transition-all duration-500 ease-out ${
-        hiddenInHero
-          ? '-translate-y-full opacity-0 pointer-events-none'
-          : 'translate-y-0 opacity-100'
-      } ${
+      className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-[#F7F2E8]/92 backdrop-blur-md border-b border-[#2C2A27]/10 shadow-[0_6px_30px_rgba(44,42,39,0.04)]'
-          : 'bg-[#F7F2E8]/85 backdrop-blur-sm border-b border-[#2C2A27]/6'
+          ? 'bg-[#F7F2E8]/94 backdrop-blur-md border-b border-[#2C2A27]/10 shadow-[0_6px_30px_rgba(44,42,39,0.05)]'
+          : 'bg-[#F7F2E8]/90 backdrop-blur-sm border-b border-[#2C2A27]/8'
       }`}
     >
-      <div className="rj-container flex items-center justify-between py-3.5">
-        {/* Brand Logo */}
-        <Link to="/" className="group flex items-center gap-3 shrink-0">
+      <div className="rj-container flex items-center justify-between py-2.5 sm:py-3">
+        {/* Logo Mark Only in Header */}
+        <Link to="/" className="group flex items-center shrink-0" aria-label={brand.name}>
           <img
             src="/images/logo.png"
-            alt="Shri Kannan Industries Logo"
-            className="h-10 w-10 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+            alt={brand.name}
+            className="h-11 w-11 sm:h-12 sm:w-12 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
           />
-          <div className="leading-tight">
-            <span className="block font-serif text-lg font-semibold tracking-tight text-[#14769B]">
-              Shri Kannan
-            </span>
-            <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-[#14769B]">
-              Industries
-            </span>
-          </div>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary navigation">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
@@ -97,7 +55,7 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* CTA + Mobile toggle */}
+        {/* CTA + Mobile Toggle */}
         <div className="flex items-center gap-3">
           <Link
             to="/contact"
@@ -108,7 +66,7 @@ export default function Header() {
           </Link>
           <button
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={toggleMenu}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#2C2A27]/15 text-[#2C2A27] transition-colors hover:border-[#14769B] hover:text-[#14769B] md:hidden"
             aria-label="Toggle menu"
           >
@@ -127,8 +85,8 @@ export default function Header() {
             transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
             className="overflow-hidden border-t border-[#2C2A27]/10 bg-[#F7F2E8] md:hidden"
           >
-            <nav className="flex flex-col px-6 py-5 space-y-1">
-              {NAV_LINKS.map((link) => (
+            <nav className="flex flex-col space-y-1 px-6 py-5">
+              {navLinks.map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}

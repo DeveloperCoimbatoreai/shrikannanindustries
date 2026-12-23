@@ -1,92 +1,50 @@
-import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  MapPin,
-  Phone,
-  Mail,
-  Globe,
-  CheckCircle2,
-  Send,
-  Clock,
-} from 'lucide-react';
+import { MapPin, Phone, Mail, Globe, CheckCircle2, Send, Clock } from 'lucide-react';
+import { useContactViewModel } from '../../viewmodels/useContactViewModel';
 import { PageShell, Reveal, EASE_EDITORIAL } from '../components/MotionPrimitives';
-import { BRAND } from '../data/catalogue';
 
-const CATEGORY_OPTIONS = [
-  'Office Furniture',
-  'Home Interiors',
-  'School & College',
-  'Chairs',
-  'Custom Order',
-];
-
-export default function Contact() {
-  const [searchParams] = useSearchParams();
-  const [submitted, setSubmitted] = useState(false);
-  const [form, setForm] = useState({
-    name: '',
-    contact: '',
-    category: 'Office Furniture',
-    materialNotes: '',
-    message: '',
-  });
-
-  useEffect(() => {
-    const cat = searchParams.get('category');
-    const design = searchParams.get('design');
-    if (cat || design) {
-      setForm((prev) => ({
-        ...prev,
-        category:
-          cat && CATEGORY_OPTIONS.includes(cat) ? cat : prev.category,
-        materialNotes: design ? `Interested in: ${design}` : prev.materialNotes,
-      }));
-    }
-  }, [searchParams]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
+export default function ContactView() {
+  const {
+    brand,
+    categories,
+    form,
+    submitted,
+    handleChange,
+    handleSubmit,
+    resetForm,
+  } = useContactViewModel();
 
   return (
     <PageShell>
-      {/* Header */}
       <section className="rj-container pt-16 pb-12 md:pt-24">
         <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
             Get In Touch
           </p>
           <h1 className="mt-3 max-w-3xl font-serif text-5xl font-medium leading-[1.08] text-[#14769B] md:text-6xl">
-            Let’s Build Your Custom Space
+            Let’s Talk About Your Space
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#5C564E]">
-            Share your dimensions, category, and preferred finish or raw materials. Our
-            factory team in Coimbatore will get back to you with a tailored quote.
+            Tell us what you are looking for—whether it is a single study table or a full
+            home or office setup. Our team will get back to you with a clear, honest
+            quote.
           </p>
         </Reveal>
       </section>
 
-      {/* Split Layout */}
       <section className="rj-container pb-20">
         <div className="grid gap-10 lg:grid-cols-12">
-          {/* Left Column: Factory & Contact Details */}
+          {/* Left Column */}
           <Reveal className="flex flex-col justify-between rounded-2xl border border-[#2C2A27]/10 bg-[#EFE8DA] p-8 md:p-10 lg:col-span-5">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#14769B]">
                 Factory &amp; Direct Showroom
               </p>
               <h2 className="mt-2 font-serif text-3xl font-medium text-[#0E4F69]">
-                {BRAND.name}
+                {brand.name}
               </h2>
               <p className="mt-1 text-xs uppercase tracking-[0.16em] text-[#5C564E]">
-                &amp; {BRAND.interiorUnit}
+                &amp; {brand.interiorUnit}
               </p>
 
               <ul className="mt-8 space-y-6 text-sm text-[#2C2A27]">
@@ -98,7 +56,7 @@ export default function Contact() {
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C564E]">
                       Address
                     </p>
-                    <p className="mt-1 leading-relaxed">{BRAND.address}</p>
+                    <p className="mt-1 leading-relaxed">{brand.address}</p>
                   </div>
                 </li>
 
@@ -111,15 +69,15 @@ export default function Contact() {
                       Phone
                     </p>
                     <div className="mt-1 flex flex-col gap-0.5">
-                      <a href="tel:+919750696000" className="hover:text-[#14769B]">
-                        {BRAND.phones[0]}
-                      </a>
-                      <a href="tel:+919750698000" className="hover:text-[#14769B]">
-                        {BRAND.phones[1]}
-                      </a>
-                      <a href="tel:+919750626000" className="hover:text-[#14769B]">
-                        {BRAND.phones[2]}
-                      </a>
+                      {brand.phones.map((phone) => (
+                        <a
+                          key={phone}
+                          href={`tel:${phone.replace(/\s+/g, '')}`}
+                          className="hover:text-[#14769B]"
+                        >
+                          {phone}
+                        </a>
+                      ))}
                     </div>
                   </div>
                 </li>
@@ -133,18 +91,15 @@ export default function Contact() {
                       Email
                     </p>
                     <div className="mt-1 flex flex-col gap-0.5">
-                      <a
-                        href={`mailto:${BRAND.emails[0]}`}
-                        className="break-all hover:text-[#14769B]"
-                      >
-                        {BRAND.emails[0]}
-                      </a>
-                      <a
-                        href={`mailto:${BRAND.emails[1]}`}
-                        className="break-all hover:text-[#14769B]"
-                      >
-                        {BRAND.emails[1]}
-                      </a>
+                      {brand.emails.map((email) => (
+                        <a
+                          key={email}
+                          href={`mailto:${email}`}
+                          className="break-all hover:text-[#14769B]"
+                        >
+                          {email}
+                        </a>
+                      ))}
                     </div>
                   </div>
                 </li>
@@ -158,12 +113,12 @@ export default function Contact() {
                       Online Catalogue
                     </p>
                     <a
-                      href={BRAND.website}
+                      href={brand.website}
                       target="_blank"
                       rel="noreferrer"
                       className="mt-1 inline-block text-[#14769B] hover:underline"
                     >
-                      {BRAND.websiteLabel}
+                      {brand.websiteLabel}
                     </a>
                   </div>
                 </li>
@@ -176,7 +131,7 @@ export default function Contact() {
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C564E]">
                       Factory Hours
                     </p>
-                    <p className="mt-1">Monday – Saturday: 9:30 AM – 7:00 PM</p>
+                    <p className="mt-1">{brand.hours}</p>
                   </div>
                 </li>
               </ul>
@@ -184,13 +139,16 @@ export default function Contact() {
 
             <div className="mt-10 border-t border-[#2C2A27]/10 pt-5">
               <p className="font-serif text-lg italic text-[#0E4F69]">
-                “{BRAND.promise}.”
+                “{brand.promise}.”
               </p>
             </div>
           </Reveal>
 
-          {/* Right Column: Interactive Enquiry Form */}
-          <Reveal delay={0.1} className="rounded-2xl border border-[#2C2A27]/10 bg-[#F7F2E8] p-8 shadow-[0_18px_50px_rgba(44,42,39,0.05)] md:p-10 lg:col-span-7">
+          {/* Right Column: Enquiry Form */}
+          <Reveal
+            delay={0.1}
+            className="rounded-2xl border border-[#2C2A27]/10 bg-[#F7F2E8] p-8 shadow-[0_18px_50px_rgba(44,42,39,0.05)] md:p-10 lg:col-span-7"
+          >
             <AnimatePresence mode="wait">
               {submitted ? (
                 <motion.div
@@ -205,26 +163,17 @@ export default function Contact() {
                     <CheckCircle2 className="h-8 w-8" />
                   </div>
                   <h3 className="mt-6 font-serif text-3xl font-medium text-[#14769B]">
-                    Enquiry Received
+                    Thank You! We’ve Got Your Enquiry
                   </h3>
                   <p className="mt-3 max-w-md text-sm leading-relaxed text-[#5C564E]">
-                    Thank you, <span className="font-semibold text-[#2C2A27]">{form.name}</span>.
-                    Our factory team will review your requirements for{' '}
+                    Thanks, <span className="font-semibold text-[#2C2A27]">{form.name}</span>.
+                    Our team will look over your details for{' '}
                     <span className="font-semibold text-[#2C2A27]">{form.category}</span>{' '}
-                    and reach out shortly.
+                    and get in touch with you soon.
                   </p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setForm({
-                        name: '',
-                        contact: '',
-                        category: 'Office Furniture',
-                        materialNotes: '',
-                        message: '',
-                      });
-                    }}
+                    onClick={resetForm}
                     className="mt-8 rounded-full border border-[#14769B]/40 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0E4F69] transition-colors hover:bg-[#EFE8DA]"
                   >
                     Send Another Enquiry
@@ -244,7 +193,8 @@ export default function Contact() {
                       Custom Enquiry Form
                     </h2>
                     <p className="mt-1 text-sm text-[#5C564E]">
-                      Tell us about your project—single piece or turnkey interior.
+                      Share your requirements—we’ll help you pick the right design and
+                      materials.
                     </p>
                   </div>
 
@@ -302,7 +252,7 @@ export default function Contact() {
                         onChange={handleChange}
                         className="w-full rounded-xl border border-[#2C2A27]/15 bg-[#EFE8DA]/45 px-4 py-3 text-sm text-[#2C2A27] outline-none transition-colors focus:border-[#14769B] focus:bg-[#F7F2E8]"
                       >
-                        {CATEGORY_OPTIONS.map((opt) => (
+                        {categories.map((opt) => (
                           <option key={opt} value={opt}>
                             {opt}
                           </option>
@@ -359,7 +309,6 @@ export default function Contact() {
           </Reveal>
         </div>
 
-        {/* Embedded Minimal Location Map */}
         <Reveal className="mt-12 overflow-hidden rounded-2xl border border-[#2C2A27]/10 bg-[#EFE8DA] p-3">
           <iframe
             title="Shri Kannan Industries Location - Ganapathy, Coimbatore"
