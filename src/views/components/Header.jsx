@@ -16,13 +16,21 @@ export default function Header() {
       }`}
     >
       <div className="rj-container flex items-center justify-between py-2.5 sm:py-3">
-        {/* Logo Mark Only in Header */}
-        <Link to="/" className="group flex items-center shrink-0" aria-label={brand.name}>
+        {/* Brand Logo Lockup */}
+        <Link to="/" className="group flex items-center gap-3 shrink-0">
           <img
             src="/images/logo.png"
             alt={brand.name}
             className="h-11 w-11 sm:h-12 sm:w-12 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
           />
+          <div className="flex flex-col justify-center text-right">
+            <span className="font-serif text-2xl sm:text-[26px] font-semibold leading-none tracking-tight text-[#14769B]">
+              Shri Kannan
+            </span>
+            <span className="mt-1 text-[11px] sm:text-xs font-semibold uppercase leading-none tracking-[0.22em] text-[#14769B]">
+              Industries
+            </span>
+          </div>
         </Link>
 
         {/* Desktop Navigation */}

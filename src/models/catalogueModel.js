@@ -3,6 +3,7 @@ export const COMMERCIAL_CATEGORIES = [
   'Office Furniture',
   'School & College',
   'Chairs',
+  'Steel',
 ];
 
 export const COMMERCIAL_ITEMS = [
@@ -159,6 +160,33 @@ export const COMMERCIAL_ITEMS = [
     image: '/images/school/8.jpg',
     tag: 'Custom Colour',
   },
+  {
+    id: 'stl-wardrobe-1',
+    title: 'Heavy-Duty Steel Wardrobe',
+    category: 'Steel',
+    subtitle: 'Powder-Coated Two-Door Almirah',
+    description: 'Sturdy powder-coated steel wardrobe with adjustable shelves, hanging rail, and secure multi-point lock.',
+    image: '/images/steel/wardrobe.jpg',
+    tag: 'Factory Direct',
+  },
+  {
+    id: 'stl-cabinet-2',
+    title: 'Glass-Door Steel File Cabinet',
+    category: 'Steel',
+    subtitle: 'Office Storage & Bookcase',
+    description: 'Clean powder-coated steel office cabinet with clear glass upper doors and lockable lower file storage.',
+    image: '/images/steel/cabinet.jpg',
+    tag: 'Made to Order',
+  },
+  {
+    id: 'stl-locker-3',
+    title: '6-Door Institutional Locker',
+    category: 'Steel',
+    subtitle: 'Staff & Student Storage Unit',
+    description: 'Ventilated multi-compartment steel locker with individual cam locks, built for schools, offices, and gyms.',
+    image: '/images/steel/locker.jpg',
+    tag: 'Bulk Orders',
+  },
 ];
 
 export const HOME_INTERIOR_GALLERY = [
@@ -253,5 +281,6 @@ export const CONTACT_CATEGORIES = [
   'Home Interiors',
   'School & College',
   'Chairs',
+  'Steel',
   'Custom Order',
 ];
