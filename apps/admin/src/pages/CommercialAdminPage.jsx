@@ -30,12 +30,19 @@ const PLACEMENT_OPTIONS = [
   { value: 'bottom', label: 'Bottom' },
 ];
 
-const PLACEMENT_CLASS = {
-  cover: 'object-cover object-center',
-  contain: 'object-contain object-center',
-  top: 'object-cover object-top',
-  center: 'object-cover object-center',
-  bottom: 'object-cover object-bottom',
+const getPlacementStyle = (placement) => {
+  switch (placement) {
+    case 'contain':
+      return { objectFit: 'contain', objectPosition: 'center center' };
+    case 'top':
+      return { objectFit: 'cover', objectPosition: 'center top' };
+    case 'bottom':
+      return { objectFit: 'cover', objectPosition: 'center bottom' };
+    case 'center':
+    case 'cover':
+    default:
+      return { objectFit: 'cover', objectPosition: 'center center' };
+  }
 };
 
 function ToggleSwitch({ checked, onChange, label }) {
@@ -161,11 +168,11 @@ export default function CommercialAdminPage() {
     flash('Category order saved');
   };
 
-  // Commercial Items CRUD (all fields optional)
+  // Commercial Items CRUD (all fields optional; toggles control visibility on user site only)
   const openCreateModal = () => {
     setEditingItemId(null);
-    setShowCategory(true);
-    setShowHeaderText(true);
+    setShowCategory(false);
+    setShowHeaderText(false);
     setItemForm({
       ...EMPTY_ITEM,
       category_name: categories[0]?.name || '',
@@ -175,8 +182,8 @@ export default function CommercialAdminPage() {
 
   const openEditModal = (item) => {
     setEditingItemId(item.id);
-    setShowCategory(Boolean(item.category_name));
-    setShowHeaderText(Boolean(item.header_text));
+    setShowCategory(Boolean(item.show_category_text));
+    setShowHeaderText(Boolean(item.show_header_text));
     setItemForm({
       category_name: item.category_name || '',
       header_text: item.header_text || '',
@@ -220,8 +227,8 @@ export default function CommercialAdminPage() {
     e.preventDefault();
     const payload = {
       ...itemForm,
-      category_name: showCategory ? itemForm.category_name : '',
-      header_text: showHeaderText ? itemForm.header_text : '',
+      show_category_text: showCategory,
+      show_header_text: showHeaderText,
     };
     if (editingItemId) {
       if (!window.confirm(`Save changes to "${payload.title || 'this product'}"?`)) return;
@@ -450,7 +457,8 @@ export default function CommercialAdminPage() {
                   <img
                     src={resolveImageUrl(item.image_url)}
                     alt={item.title || 'Product'}
-                    className={`h-full w-full ${PLACEMENT_CLASS[item.image_placement] || PLACEMENT_CLASS.cover}`}
+                    style={getPlacementStyle(item.image_placement)}
+                    className="h-full w-full"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-xs text-[var(--text-muted)]">
@@ -529,35 +537,38 @@ export default function CommercialAdminPage() {
             </div>
 
             <form onSubmit={handleSaveItem} noValidate className="mt-5 space-y-5">
-              {/* Conditional Fields with Toggle Switches */}
+              {/* Category Assignment & Independent Visibility Toggles */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
                     <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                       Category
                     </label>
-                    <ToggleSwitch
-                      checked={showCategory}
-                      onChange={setShowCategory}
-                      label="Category"
-                    />
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-medium text-[var(--text-muted)]">
+                        {showCategory ? 'Shown' : 'Hidden'}
+                      </span>
+                      <ToggleSwitch
+                        checked={showCategory}
+                        onChange={setShowCategory}
+                        label="Show Category text on user site"
+                      />
+                    </div>
                   </div>
-                  {showCategory && (
-                    <select
-                      value={itemForm.category_name}
-                      onChange={(e) =>
-                        setItemForm((p) => ({ ...p, category_name: e.target.value }))
-                      }
-                      className={inputClass}
-                    >
-                      <option value="">None</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.name}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
+                  <select
+                    value={itemForm.category_name}
+                    onChange={(e) =>
+                      setItemForm((p) => ({ ...p, category_name: e.target.value }))
+                    }
+                    className={inputClass}
+                  >
+                    <option value="">None</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
@@ -565,22 +576,25 @@ export default function CommercialAdminPage() {
                     <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                       Image Header Text
                     </label>
-                    <ToggleSwitch
-                      checked={showHeaderText}
-                      onChange={setShowHeaderText}
-                      label="Image Header Text"
-                    />
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-medium text-[var(--text-muted)]">
+                        {showHeaderText ? 'Shown' : 'Hidden'}
+                      </span>
+                      <ToggleSwitch
+                        checked={showHeaderText}
+                        onChange={setShowHeaderText}
+                        label="Show Image Header Text on user site"
+                      />
+                    </div>
                   </div>
-                  {showHeaderText && (
-                    <input
-                      value={itemForm.header_text}
-                      onChange={(e) =>
-                        setItemForm((p) => ({ ...p, header_text: e.target.value }))
-                      }
-                      placeholder="e.g., Made to Order"
-                      className={inputClass}
-                    />
-                  )}
+                  <input
+                    value={itemForm.header_text}
+                    onChange={(e) =>
+                      setItemForm((p) => ({ ...p, header_text: e.target.value }))
+                    }
+                    placeholder="e.g., Made to Order"
+                    className={inputClass}
+                  />
                 </div>
               </div>
 
@@ -670,9 +684,8 @@ export default function CommercialAdminPage() {
                     <img
                       src={resolveImageUrl(itemForm.image_url)}
                       alt="Thumbnail preview"
-                      className={`h-full w-full transition-all duration-300 ${
-                        PLACEMENT_CLASS[itemForm.image_placement] || PLACEMENT_CLASS.cover
-                      }`}
+                      style={getPlacementStyle(itemForm.image_placement)}
+                      className="h-full w-full transition-all duration-300"
                     />
                   </div>
                 )}

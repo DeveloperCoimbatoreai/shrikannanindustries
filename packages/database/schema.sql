@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS commercial_items (
   category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
   category_name TEXT NOT NULL DEFAULT '',
   header_text TEXT NOT NULL DEFAULT '',
+  show_category_text BOOLEAN NOT NULL DEFAULT FALSE,
+  show_header_text BOOLEAN NOT NULL DEFAULT FALSE,
   title TEXT NOT NULL DEFAULT '',
   description TEXT NOT NULL DEFAULT '',
   image_url TEXT NOT NULL DEFAULT '',

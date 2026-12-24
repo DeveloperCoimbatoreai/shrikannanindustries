@@ -16,6 +16,8 @@ export const commercialItemSchema = z.object({
   category_id: z.number().int().positive().nullable().optional(),
   category_name: z.string().trim().optional().default(''),
   header_text: z.string().trim().max(40).optional().default(''),
+  show_category_text: z.boolean().optional().default(false),
+  show_header_text: z.boolean().optional().default(false),
   title: z.string().trim().max(120).optional().default(''),
   description: z.string().trim().max(500).optional().default(''),
   image_url: z.string().trim().optional().default(''),

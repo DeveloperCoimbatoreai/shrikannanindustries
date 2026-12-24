@@ -149,6 +149,8 @@ class JsonStore {
       category_id: matchedCat?.id ?? payload.category_id ?? null,
       category_name: payload.category_name || '',
       header_text: payload.header_text || '',
+      show_category_text: Boolean(payload.show_category_text),
+      show_header_text: Boolean(payload.show_header_text),
       title: payload.title || '',
       description: payload.description || '',
       image_url: payload.image_url || '',

@@ -15,12 +15,19 @@ import {
 import { useCommercialViewModel } from '../../viewmodels/useCommercialViewModel';
 import { PageShell, Reveal, EASE_EDITORIAL } from '../components/MotionPrimitives';
 
-const PLACEMENT_CLASS = {
-  cover: 'object-cover object-center',
-  contain: 'object-contain object-center',
-  top: 'object-cover object-top',
-  center: 'object-cover object-center',
-  bottom: 'object-cover object-bottom',
+const getPlacementStyle = (placement) => {
+  switch (placement) {
+    case 'contain':
+      return { objectFit: 'contain', objectPosition: 'center center' };
+    case 'top':
+      return { objectFit: 'cover', objectPosition: 'center top' };
+    case 'bottom':
+      return { objectFit: 'cover', objectPosition: 'center bottom' };
+    case 'center':
+    case 'cover':
+    default:
+      return { objectFit: 'cover', objectPosition: 'center center' };
+  }
 };
 
 export default function CommercialView() {
@@ -252,7 +259,8 @@ export default function CommercialView() {
                     alt={item.title || 'Product'}
                     loading="lazy"
                     decoding="async"
-                    className={`catalogue-img h-full w-full ${PLACEMENT_CLASS[item.imagePlacement] || PLACEMENT_CLASS.cover}`}
+                    style={getPlacementStyle(item.imagePlacement)}
+                    className="catalogue-img h-full w-full"
                   />
                   <span className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-lg bg-black/65 text-[#F7F2E8] opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
                     <Maximize2 className="h-3.5 w-3.5" />
@@ -260,12 +268,13 @@ export default function CommercialView() {
                 </button>
 
                 <div className="flex flex-1 flex-col px-1.5 pt-3.5 pb-1.5 sm:px-2 sm:pt-4 sm:pb-2">
-                  {(item.category || item.tag) && (
+                  {((item.showCategoryText && item.category) ||
+                    (item.showHeaderText && item.tag)) && (
                     <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px]">
-                      {item.category && (
+                      {item.showCategoryText && item.category && (
                         <span className="text-[var(--brand-primary)]">{item.category}</span>
                       )}
-                      {item.tag && (
+                      {item.showHeaderText && item.tag && (
                         <span className="ml-auto text-[var(--text-muted)]">{item.tag}</span>
                       )}
                     </div>

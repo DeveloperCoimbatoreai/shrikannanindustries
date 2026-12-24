@@ -40,6 +40,8 @@ export function useCommercialViewModel() {
                 createdAt: it.created_at ? Date.parse(it.created_at) || 0 : 0,
                 title: it.title || '',
                 category: it.category_name || '',
+                showCategoryText: Boolean(it.show_category_text),
+                showHeaderText: Boolean(it.show_header_text),
                 description: it.description || '',
                 image: resolveImageUrl(it.image_url),
                 imagePlacement: it.image_placement || 'cover',
