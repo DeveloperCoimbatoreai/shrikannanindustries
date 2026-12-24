@@ -32,6 +32,7 @@ function TypewriterText({ text, speed = 26, className = '' }) {
 export default function AboutView() {
   const {
     copy,
+    storyHighlights,
     storySlides,
     currentStory,
     activeStoryIndex,
@@ -49,7 +50,7 @@ export default function AboutView() {
       <section className="sticky top-0 z-10 overflow-hidden bg-[#F7F2E8] py-20 md:py-28">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src="/images/about-experience-bg.jpg"
+            src={copy.heroBgImage || '/images/about-experience-bg.jpg'}
             alt=""
             aria-hidden="true"
             decoding="async"
@@ -130,11 +131,7 @@ export default function AboutView() {
               </AnimatePresence>
 
               <ul className="mt-6 space-y-2.5 text-sm text-[#2C2A27]">
-                {[
-                  '100% factory-made custom sizes',
-                  'Your choice of colours, laminates & raw materials',
-                  'Direct factory pricing & installation across South India',
-                ].map((pt) => (
+                {storyHighlights.map((pt) => (
                   <li key={pt} className="flex items-center gap-2.5">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#14769B]" />
                     <span>{pt}</span>
@@ -166,7 +163,7 @@ export default function AboutView() {
       <section className="relative z-20 border-b border-[#2C2A27]/10 bg-[#F7F2E8] py-24 md:py-32">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src="/images/factory-advantage-bg.jpg"
+            src={copy.processBgImage || '/images/factory-advantage-bg.jpg'}
             alt=""
             aria-hidden="true"
             decoding="async"
@@ -290,7 +287,7 @@ export default function AboutView() {
 
           <Reveal className="mt-16 text-center">
             <Link
-              to="/contact"
+              to={copy.ctaLink || '/contact'}
               className="inline-flex items-center gap-2 rounded-full bg-[#14769B] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#F7F2E8] transition-colors hover:bg-[#0E4F69]"
             >
               {copy.ctaLabel}

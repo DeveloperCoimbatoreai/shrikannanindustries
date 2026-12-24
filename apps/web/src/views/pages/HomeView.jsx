@@ -1,6 +1,17 @@
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Compass, Factory, ShieldCheck, Truck } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  Factory,
+  ShieldCheck,
+  Truck,
+  Award,
+  Sparkles,
+  CheckCircle2,
+  Hammer,
+} from 'lucide-react';
 import { useHomeViewModel } from '../../viewmodels/useHomeViewModel';
 import { PageShell, Reveal, EASE_EDITORIAL } from '../components/MotionPrimitives';
 
@@ -9,6 +20,10 @@ const ICON_MAP = {
   factory: Factory,
   shield: ShieldCheck,
   truck: Truck,
+  award: Award,
+  sparkles: Sparkles,
+  check: CheckCircle2,
+  hammer: Hammer,
 };
 
 export default function HomeView() {
@@ -21,14 +36,17 @@ export default function HomeView() {
     heroSlides,
     currentSlide,
     copy,
+    whySection,
     marqueeItems,
     collections,
     pillars,
   } = useHomeViewModel();
 
+  const titleLines = (currentSlide.title || 'Creating\nStyle & Comfort.').split('\n');
+
   return (
     <PageShell>
-      {/* Full-Viewport Hero Image Showcase (Watermark-free, Enhanced 6 Slides) */}
+      {/* Dynamic Hero Image Carousel */}
       <section
         ref={heroRef}
         className="relative flex min-h-[calc(100svh-72px)] w-full items-start overflow-hidden bg-[#1E1C19]"
@@ -39,9 +57,9 @@ export default function HomeView() {
         >
           <AnimatePresence initial={false} mode="sync">
             <motion.img
-              key={currentSlide.src}
-              src={currentSlide.src}
-              alt={currentSlide.alt}
+              key={currentSlide.id || currentSlide.image_url}
+              src={currentSlide.image_url}
+              alt={currentSlide.alt_text || 'Shri Kannan Industries'}
               initial={{ opacity: 0, scale: 1.15 }}
               animate={{ opacity: 1, scale: 1.12 }}
               exit={{ opacity: 0, scale: 1.11 }}
@@ -55,60 +73,71 @@ export default function HomeView() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1E1C19]/75 via-[#1E1C19]/25 to-transparent" />
         </motion.div>
 
-        {/* Hero Copy — Leading Top Alignment */}
+        {/* Per-Slide Dynamic Hero Copy */}
         <motion.div
           style={{ opacity: heroContentOpacity }}
           className="rj-container relative z-10 pt-14 pb-20 md:pt-24 md:pb-24"
         >
           <div className="max-w-2xl text-left">
             <motion.h1
-              initial={{ opacity: 0, y: 28 }}
+              key={`title-${currentSlide.id}`}
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
               className="font-serif text-5xl font-medium italic leading-[1.08] tracking-[-0.01em] text-[#F7F2E8] sm:text-6xl lg:text-[5rem]"
             >
-              <span className="block">{copy.heroTitleLine1}</span>
-              <span className="block text-[#E9DFC9]">{copy.heroTitleLine2}</span>
+              {titleLines.map((line, i) => (
+                <span key={i} className={`block ${i > 0 ? 'text-[#E9DFC9]' : ''}`}>
+                  {line}
+                </span>
+              ))}
             </motion.h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.14, ease: EASE_EDITORIAL }}
-              className="mt-6 max-w-lg text-base leading-relaxed text-[#F7F2E8]/90 sm:text-lg"
-            >
-              {copy.heroSubtitle}
-            </motion.p>
+            {currentSlide.description && (
+              <motion.p
+                key={`desc-${currentSlide.id}`}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.1, ease: EASE_EDITORIAL }}
+                className="mt-6 max-w-lg text-base leading-relaxed text-[#F7F2E8]/90 sm:text-lg"
+              >
+                {currentSlide.description}
+              </motion.p>
+            )}
 
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.26, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.85, delay: 0.2, ease: EASE_EDITORIAL }}
               className="mt-9 flex flex-wrap items-center justify-start gap-5 md:gap-6"
             >
-              <Link
-                to="/commercial"
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#14769B] px-8 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#F7F2E8] shadow-[0_12px_32px_rgba(20,118,155,0.35)] transition-all duration-300 hover:bg-[#0E4F69] hover:shadow-xl active:scale-[0.98]"
-              >
-                {copy.heroCta}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              {currentSlide.cta_label && (
+                <Link
+                  to={currentSlide.cta_link || '/commercial'}
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#14769B] px-8 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#F7F2E8] shadow-[0_12px_32px_rgba(20,118,155,0.35)] transition-all duration-300 hover:bg-[#0E4F69] hover:shadow-xl active:scale-[0.98]"
+                >
+                  {currentSlide.cta_label}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
 
-              <div className="flex items-center gap-2">
-                {heroSlides.map((slide, idx) => (
-                  <button
-                    key={slide.src}
-                    type="button"
-                    onClick={() => setHeroSlide(idx)}
-                    aria-label={`View hero slide ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all duration-500 ${
-                      idx === heroSlide
-                        ? 'w-8 bg-[#F7F2E8]'
-                        : 'w-2 bg-[#F7F2E8]/40 hover:bg-[#F7F2E8]/75'
-                    }`}
-                  />
-                ))}
-              </div>
+              {heroSlides.length > 1 && (
+                <div className="flex items-center gap-2">
+                  {heroSlides.map((slide, idx) => (
+                    <button
+                      key={slide.id || idx}
+                      type="button"
+                      onClick={() => setHeroSlide(idx)}
+                      aria-label={`View hero slide ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${
+                        idx === heroSlide
+                          ? 'w-8 bg-[#F7F2E8]'
+                          : 'w-2 bg-[#F7F2E8]/40 hover:bg-[#F7F2E8]/75'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
             </motion.div>
           </div>
         </motion.div>
@@ -193,17 +222,19 @@ export default function HomeView() {
         </div>
       </section>
 
-      {/* Why Choose Us — Seamless Flipped Image + Stacking Cards */}
+      {/* Dynamic Why Choose Us & Pillars */}
       <section className="relative border-y border-[#2C2A27]/10 bg-[#EFE8DA] py-24 md:py-32">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <img
-            src="/images/factory-precision-bedroom.jpg"
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            loading="lazy"
-            className="h-full w-full -scale-x-100 object-cover object-center"
-          />
+          {whySection.background_image_url && (
+            <img
+              src={whySection.background_image_url}
+              alt={whySection.background_alt_text || ''}
+              aria-hidden="true"
+              decoding="async"
+              loading="lazy"
+              className="h-full w-full -scale-x-100 object-cover object-center"
+            />
+          )}
           <div
             className="hidden md:block absolute inset-0"
             style={{
@@ -223,32 +254,38 @@ export default function HomeView() {
         <div className="rj-container relative z-10">
           <div className="max-w-xl">
             <Reveal className="mb-12">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
-                {copy.whyEyebrow}
-              </p>
+              {whySection.eyebrow_text && (
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
+                  {whySection.eyebrow_text}
+                </p>
+              )}
               <h2 className="mt-3 font-serif text-4xl font-medium leading-tight text-[#14769B] md:text-5xl">
-                {copy.whyTitle}
+                {whySection.heading}
               </h2>
-              <p className="mt-5 text-sm leading-relaxed text-[#5C564E] md:text-base">
-                {copy.whyBody}
-              </p>
-              <div className="mt-7">
-                <Link
-                  to="/about"
-                  className="editorial-link text-xs font-semibold uppercase tracking-[0.16em] text-[#0E4F69]"
-                >
-                  {copy.whyLink}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
+              {whySection.description && (
+                <p className="mt-5 text-sm leading-relaxed text-[#5C564E] md:text-base">
+                  {whySection.description}
+                </p>
+              )}
+              {whySection.cta_label && (
+                <div className="mt-7">
+                  <Link
+                    to={whySection.cta_link || '/about'}
+                    className="editorial-link text-xs font-semibold uppercase tracking-[0.16em] text-[#0E4F69]"
+                  >
+                    {whySection.cta_label}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              )}
             </Reveal>
 
             <div className="space-y-6">
               {pillars.map((card, idx) => {
-                const Icon = ICON_MAP[card.iconKey] || Compass;
+                const Icon = ICON_MAP[card.icon_name] || Compass;
                 return (
                   <motion.div
-                    key={card.title}
+                    key={card.id || card.title}
                     initial={{ opacity: 0, y: 36 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.25 }}
@@ -262,11 +299,11 @@ export default function HomeView() {
                           <Icon className="h-5 w-5" />
                         </div>
                         <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5C564E]">
-                          PILLAR {card.num}
+                          {card.pillar_label || `PILLAR 0${idx + 1}`}
                         </span>
                       </div>
                       <span className="font-serif text-4xl font-semibold text-[#14769B]">
-                        {card.stat}
+                        {card.stat_value}
                       </span>
                     </div>
                     <h3 className="mt-6 font-serif text-2xl font-medium text-[#2C2A27] md:text-3xl">

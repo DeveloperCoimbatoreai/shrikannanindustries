@@ -62,3 +62,51 @@ CREATE TABLE IF NOT EXISTS contact_settings (
   facebook_url TEXT NOT NULL DEFAULT '',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS hero_slides (
+  id SERIAL PRIMARY KEY,
+  image_url TEXT NOT NULL DEFAULT '',
+  alt_text TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  cta_label TEXT NOT NULL DEFAULT '',
+  cta_link TEXT NOT NULL DEFAULT '/commercial',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS why_choose_us_section (
+  id INTEGER PRIMARY KEY DEFAULT 1,
+  eyebrow_text TEXT NOT NULL DEFAULT 'Why Choose Us',
+  heading TEXT NOT NULL DEFAULT 'Factory-Direct Precision',
+  description TEXT NOT NULL DEFAULT '',
+  cta_label TEXT NOT NULL DEFAULT 'See How We Work',
+  cta_link TEXT NOT NULL DEFAULT '/about',
+  background_image_url TEXT NOT NULL DEFAULT '',
+  background_alt_text TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS pillars (
+  id SERIAL PRIMARY KEY,
+  icon_name TEXT NOT NULL DEFAULT 'compass',
+  pillar_label TEXT NOT NULL DEFAULT '',
+  stat_value TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS footer_settings (
+  id INTEGER PRIMARY KEY DEFAULT 1,
+  data JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS about_settings (
+  id INTEGER PRIMARY KEY DEFAULT 1,
+  data JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

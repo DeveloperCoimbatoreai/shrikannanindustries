@@ -85,9 +85,9 @@ export default function ContactAdminPage() {
     }`;
 
   return (
-    <div className="max-w-4xl space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+    <div className="mx-auto w-full max-w-6xl space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 text-center sm:text-left">
+        <div className="mx-auto sm:mx-0">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-crimson)]">
             Live Site Settings
           </p>
@@ -96,7 +96,7 @@ export default function ContactAdminPage() {
           </h1>
         </div>
         {savedMsg && (
-          <span className="rounded-full bg-[var(--brand-primary)]/15 px-4 py-1.5 text-xs font-semibold text-[var(--brand-primary)]">
+          <span className="border-l-2 border-[var(--brand-primary)] pl-3 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-primary)]">
             {savedMsg}
           </span>
         )}
@@ -105,7 +105,7 @@ export default function ContactAdminPage() {
       <form
         onSubmit={handleSave}
         noValidate
-        className="space-y-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8"
+        className="space-y-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:p-10"
       >
         {/* Address */}
         <div>
@@ -254,6 +254,56 @@ export default function ContactAdminPage() {
           </div>
         </div>
 
+        {/* Social Media Links (Instagram & Facebook) */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              Instagram Title / Handle
+            </label>
+            <input
+              value={form.instagram_handle || ''}
+              onChange={(e) => setForm({ ...form, instagram_handle: e.target.value })}
+              placeholder="e.g., shrikannanindustries"
+              className={inputClass(false)}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              Instagram Link
+            </label>
+            <input
+              type="url"
+              value={form.instagram_url || ''}
+              onChange={(e) => setForm({ ...form, instagram_url: e.target.value })}
+              placeholder="https://www.instagram.com/..."
+              className={inputClass(false)}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              Facebook Title / Name
+            </label>
+            <input
+              value={form.facebook_name || ''}
+              onChange={(e) => setForm({ ...form, facebook_name: e.target.value })}
+              placeholder="e.g., Sk Furn"
+              className={inputClass(false)}
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              Facebook Link
+            </label>
+            <input
+              type="url"
+              value={form.facebook_url || ''}
+              onChange={(e) => setForm({ ...form, facebook_url: e.target.value })}
+              placeholder="https://www.facebook.com/..."
+              className={inputClass(false)}
+            />
+          </div>
+        </div>
+
         {/* Factory Hours */}
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
@@ -308,14 +358,16 @@ export default function ContactAdminPage() {
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#F7F2E8] hover:bg-[var(--brand-deep)] disabled:opacity-60"
-        >
-          <Save className="h-4 w-4" />
-          {saving ? 'Saving...' : 'Save Contact Properties'}
-        </button>
+        <div className="flex justify-center pt-2">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#F7F2E8] hover:bg-[var(--brand-deep)] disabled:opacity-60"
+          >
+            <Save className="h-4 w-4" />
+            {saving ? 'Saving...' : 'Save Contact Properties'}
+          </button>
+        </div>
       </form>
     </div>
   );

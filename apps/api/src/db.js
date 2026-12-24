@@ -8,6 +8,11 @@ import {
   SEED_COMMERCIAL_ITEMS,
   SEED_CONTACT_SETTINGS,
   SEED_HOME_INTERIORS,
+  SEED_HERO_SLIDES,
+  SEED_WHY_CHOOSE_US,
+  SEED_PILLARS,
+  SEED_FOOTER_SETTINGS,
+  SEED_ABOUT_SETTINGS,
 } from '@kannan/database';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -53,6 +58,11 @@ class JsonStore {
         categories: [...SEED_CATEGORIES],
         commercial_items: SEED_COMMERCIAL_ITEMS.map((i) => ({ ...i, is_active: true })),
         home_interiors: [...SEED_HOME_INTERIORS],
+        hero_slides: [...SEED_HERO_SLIDES],
+        why_choose_us_section: { ...SEED_WHY_CHOOSE_US },
+        pillars: [...SEED_PILLARS],
+        footer_settings: { ...SEED_FOOTER_SETTINGS },
+        about_settings: { ...SEED_ABOUT_SETTINGS },
         contact_settings: { ...SEED_CONTACT_SETTINGS },
       };
       fs.writeFileSync(STORE_PATH, JSON.stringify(initial, null, 2));
@@ -61,10 +71,32 @@ class JsonStore {
 
   read() {
     const db = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8'));
+    let dirty = false;
     if (!Array.isArray(db.home_interiors)) {
       db.home_interiors = [...SEED_HOME_INTERIORS];
-      this.write(db);
+      dirty = true;
     }
+    if (!Array.isArray(db.hero_slides)) {
+      db.hero_slides = [...SEED_HERO_SLIDES];
+      dirty = true;
+    }
+    if (!db.why_choose_us_section) {
+      db.why_choose_us_section = { ...SEED_WHY_CHOOSE_US };
+      dirty = true;
+    }
+    if (!Array.isArray(db.pillars)) {
+      db.pillars = [...SEED_PILLARS];
+      dirty = true;
+    }
+    if (!db.footer_settings) {
+      db.footer_settings = { ...SEED_FOOTER_SETTINGS };
+      dirty = true;
+    }
+    if (!db.about_settings) {
+      db.about_settings = { ...SEED_ABOUT_SETTINGS };
+      dirty = true;
+    }
+    if (dirty) this.write(db);
     return db;
   }
 
@@ -244,6 +276,140 @@ class JsonStore {
     db.contact_settings = { ...db.contact_settings, ...payload, id: 1 };
     this.write(db);
     return db.contact_settings;
+  }
+
+  // Hero Slides
+  async getHeroSlides() {
+    const db = this.read();
+    return [...db.hero_slides].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }
+
+  async createHeroSlide(payload) {
+    const db = this.read();
+    const nextId = Math.max(0, ...db.hero_slides.map((s) => s.id)) + 1;
+    const slide = {
+      id: nextId,
+      image_url: payload.image_url || '',
+      alt_text: payload.alt_text || '',
+      title: payload.title || '',
+      description: payload.description || '',
+      cta_label: payload.cta_label || '',
+      cta_link: payload.cta_link || '',
+      order: payload.order ?? db.hero_slides.length,
+      is_active: payload.is_active !== false,
+    };
+    db.hero_slides.push(slide);
+    this.write(db);
+    return slide;
+  }
+
+  async updateHeroSlide(id, payload) {
+    const db = this.read();
+    const idx = db.hero_slides.findIndex((s) => s.id === Number(id));
+    if (idx === -1) return null;
+    db.hero_slides[idx] = { ...db.hero_slides[idx], ...payload, id: Number(id) };
+    this.write(db);
+    return db.hero_slides[idx];
+  }
+
+  async reorderHeroSlides(orderedIds) {
+    const db = this.read();
+    orderedIds.forEach((id, index) => {
+      const s = db.hero_slides.find((x) => x.id === Number(id));
+      if (s) s.order = index;
+    });
+    this.write(db);
+    return this.getHeroSlides();
+  }
+
+  async deleteHeroSlide(id) {
+    const db = this.read();
+    db.hero_slides = db.hero_slides.filter((s) => s.id !== Number(id));
+    this.write(db);
+    return true;
+  }
+
+  // Why Choose Us & Pillars
+  async getWhyChooseUs() {
+    const db = this.read();
+    const pillars = [...db.pillars].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return { section: db.why_choose_us_section, pillars };
+  }
+
+  async updateWhyChooseUs(payload) {
+    const db = this.read();
+    db.why_choose_us_section = { ...db.why_choose_us_section, ...payload };
+    this.write(db);
+    return db.why_choose_us_section;
+  }
+
+  async createPillar(payload) {
+    const db = this.read();
+    const nextId = Math.max(0, ...db.pillars.map((p) => p.id)) + 1;
+    const order = payload.order ?? db.pillars.length;
+    const item = {
+      id: nextId,
+      icon_name: payload.icon_name || 'compass',
+      pillar_label: payload.pillar_label || `PILLAR 0${order + 1}`,
+      stat_value: payload.stat_value || '',
+      title: payload.title || '',
+      description: payload.description || '',
+      order,
+      is_active: payload.is_active !== false,
+    };
+    db.pillars.push(item);
+    this.write(db);
+    return item;
+  }
+
+  async updatePillar(id, payload) {
+    const db = this.read();
+    const idx = db.pillars.findIndex((p) => p.id === Number(id));
+    if (idx === -1) return null;
+    db.pillars[idx] = { ...db.pillars[idx], ...payload, id: Number(id) };
+    this.write(db);
+    return db.pillars[idx];
+  }
+
+  async reorderPillars(orderedIds) {
+    const db = this.read();
+    orderedIds.forEach((id, index) => {
+      const p = db.pillars.find((x) => x.id === Number(id));
+      if (p) p.order = index;
+    });
+    this.write(db);
+    return this.getWhyChooseUs();
+  }
+
+  async deletePillar(id) {
+    const db = this.read();
+    db.pillars = db.pillars.filter((p) => p.id !== Number(id));
+    this.write(db);
+    return true;
+  }
+
+  // Footer Settings
+  async getFooter() {
+    return this.read().footer_settings;
+  }
+
+  async updateFooter(payload) {
+    const db = this.read();
+    db.footer_settings = { ...db.footer_settings, ...payload };
+    this.write(db);
+    return db.footer_settings;
+  }
+
+  // About Settings
+  async getAbout() {
+    return this.read().about_settings;
+  }
+
+  async updateAbout(payload) {
+    const db = this.read();
+    db.about_settings = { ...db.about_settings, ...payload };
+    this.write(db);
+    return db.about_settings;
   }
 }
 

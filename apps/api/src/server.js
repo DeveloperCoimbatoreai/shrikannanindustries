@@ -11,6 +11,11 @@ import {
   commercialItemSchema,
   homeInteriorSchema,
   contactSettingsSchema,
+  heroSlideSchema,
+  whyChooseUsSectionSchema,
+  pillarSchema,
+  footerSettingsSchema,
+  aboutSettingsSchema,
 } from '@kannan/database';
 import { createStore, verifyPassword } from './db.js';
 
@@ -197,6 +202,94 @@ app.put('/api/contact', requireAdmin, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
   const updated = await store.updateContact(parsed.data);
   res.json(updated);
+});
+
+// Hero Slides CRUD
+app.get('/api/hero-slides', async (_req, res) => {
+  res.json(await store.getHeroSlides());
+});
+
+app.post('/api/hero-slides', requireAdmin, async (req, res) => {
+  const parsed = heroSlideSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  res.status(201).json(await store.createHeroSlide(parsed.data));
+});
+
+app.put('/api/hero-slides/reorder', requireAdmin, async (req, res) => {
+  const { orderedIds } = req.body || {};
+  if (!Array.isArray(orderedIds)) return res.status(400).json({ error: 'orderedIds array required' });
+  res.json(await store.reorderHeroSlides(orderedIds));
+});
+
+app.put('/api/hero-slides/:id', requireAdmin, async (req, res) => {
+  const parsed = heroSlideSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const updated = await store.updateHeroSlide(req.params.id, parsed.data);
+  if (!updated) return res.status(404).json({ error: 'Hero slide not found' });
+  res.json(updated);
+});
+
+app.delete('/api/hero-slides/:id', requireAdmin, async (req, res) => {
+  await store.deleteHeroSlide(req.params.id);
+  res.json({ ok: true });
+});
+
+// Why Choose Us & Pillars CRUD
+app.get('/api/why-choose-us', async (_req, res) => {
+  res.json(await store.getWhyChooseUs());
+});
+
+app.put('/api/why-choose-us', requireAdmin, async (req, res) => {
+  const parsed = whyChooseUsSectionSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  res.json(await store.updateWhyChooseUs(parsed.data));
+});
+
+app.post('/api/pillars', requireAdmin, async (req, res) => {
+  const parsed = pillarSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  res.status(201).json(await store.createPillar(parsed.data));
+});
+
+app.put('/api/pillars/reorder', requireAdmin, async (req, res) => {
+  const { orderedIds } = req.body || {};
+  if (!Array.isArray(orderedIds)) return res.status(400).json({ error: 'orderedIds array required' });
+  res.json(await store.reorderPillars(orderedIds));
+});
+
+app.put('/api/pillars/:id', requireAdmin, async (req, res) => {
+  const parsed = pillarSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const updated = await store.updatePillar(req.params.id, parsed.data);
+  if (!updated) return res.status(404).json({ error: 'Pillar not found' });
+  res.json(updated);
+});
+
+app.delete('/api/pillars/:id', requireAdmin, async (req, res) => {
+  await store.deletePillar(req.params.id);
+  res.json({ ok: true });
+});
+
+// Footer Settings
+app.get('/api/footer', async (_req, res) => {
+  res.json(await store.getFooter());
+});
+
+app.put('/api/footer', requireAdmin, async (req, res) => {
+  const parsed = footerSettingsSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  res.json(await store.updateFooter(parsed.data));
+});
+
+// About Page Settings
+app.get('/api/about', async (_req, res) => {
+  res.json(await store.getAbout());
+});
+
+app.put('/api/about', requireAdmin, async (req, res) => {
+  const parsed = aboutSettingsSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  res.json(await store.updateAbout(parsed.data));
 });
 
 // Image Upload

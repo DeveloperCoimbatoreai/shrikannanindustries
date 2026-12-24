@@ -49,3 +49,140 @@ export const contactSettingsSchema = z.object({
   facebook_name: z.string().trim().optional().default('Sk Furn'),
   facebook_url: z.string().trim().optional().default(''),
 });
+
+export const heroSlideSchema = z.object({
+  image_url: z.string().trim().optional().default(''),
+  alt_text: z.string().trim().optional().default(''),
+  title: z.string().trim().max(120).optional().default(''),
+  description: z.string().trim().max(320).optional().default(''),
+  cta_label: z.string().trim().max(40).optional().default(''),
+  cta_link: z.string().trim().optional().default(''),
+  order: z.number().int().min(0).optional(),
+  is_active: z.boolean().optional().default(true),
+});
+
+export const whyChooseUsSectionSchema = z.object({
+  eyebrow_text: z.string().trim().optional().default(''),
+  heading: z.string().trim().optional().default(''),
+  description: z.string().trim().optional().default(''),
+  cta_label: z.string().trim().optional().default(''),
+  cta_link: z.string().trim().optional().default(''),
+  background_image_url: z.string().trim().optional().default(''),
+  background_alt_text: z.string().trim().optional().default(''),
+});
+
+export const pillarSchema = z.object({
+  icon_name: z.string().trim().optional().default('compass'),
+  pillar_label: z.string().trim().optional().default(''),
+  stat_value: z.string().trim().optional().default(''),
+  title: z.string().trim().optional().default(''),
+  description: z.string().trim().max(260).optional().default(''),
+  order: z.number().int().min(0).optional(),
+  is_active: z.boolean().optional().default(true),
+});
+
+export const footerSettingsSchema = z.object({
+  logo_url: z.string().trim().optional().default('/images/logo.png'),
+  logo_alt_text: z.string().trim().optional().default('Shri Kannan Industries'),
+  brand_title: z.string().trim().optional().default('Shri Kannan Industries'),
+  brand_subtitle: z.string().trim().optional().default('& K Associates Interior'),
+  summary_text: z.string().trim().optional().default(''),
+  tagline_text: z.string().trim().optional().default(''),
+  explore_heading: z.string().trim().optional().default('Explore'),
+  explore_links: z
+    .array(
+      z.object({
+        id: z.union([z.string(), z.number()]),
+        label: z.string().trim(),
+        href: z.string().trim(),
+        order: z.number().int().min(0).optional().default(0),
+        is_active: z.boolean().optional().default(true),
+        is_external: z.boolean().optional().default(false),
+      }),
+    )
+    .optional()
+    .default([]),
+  contact_heading: z.string().trim().optional().default('Factory & Showroom'),
+  address: z.string().trim().optional().default(''),
+  phones: z
+    .array(
+      z.object({
+        id: z.union([z.string(), z.number()]),
+        display: z.string().trim(),
+        tel_href: z.string().trim().optional().default(''),
+        is_active: z.boolean().optional().default(true),
+      }),
+    )
+    .optional()
+    .default([]),
+  emails: z
+    .array(
+      z.object({
+        id: z.union([z.string(), z.number()]),
+        address: z.string().trim(),
+        is_active: z.boolean().optional().default(true),
+      }),
+    )
+    .optional()
+    .default([]),
+  website_url: z.string().trim().optional().default(''),
+  website_label: z.string().trim().optional().default(''),
+  copyright_text: z.string().trim().optional().default(''),
+  bottom_quote: z.string().trim().optional().default(''),
+});
+
+export const aboutSettingsSchema = z.object({
+  hero_eyebrow: z.string().trim().optional().default(''),
+  hero_title: z.string().trim().optional().default(''),
+  hero_intro: z.string().trim().optional().default(''),
+  hero_bg_image_url: z.string().trim().optional().default('/images/about-experience-bg.jpg'),
+  story_highlights: z.array(z.string().trim()).optional().default([]),
+  story_slides: z
+    .array(
+      z.object({
+        id: z.union([z.string(), z.number()]),
+        eyebrow: z.string().trim().optional().default(''),
+        title: z.string().trim().optional().default(''),
+        body: z.string().trim().optional().default(''),
+        image_url: z.string().trim().optional().default(''),
+        alt_text: z.string().trim().optional().default(''),
+        order: z.number().int().min(0).optional().default(0),
+        is_active: z.boolean().optional().default(true),
+      }),
+    )
+    .optional()
+    .default([]),
+  process_eyebrow: z.string().trim().optional().default(''),
+  process_title: z.string().trim().optional().default(''),
+  process_body: z.string().trim().optional().default(''),
+  process_bg_image_url: z.string().trim().optional().default('/images/factory-advantage-bg.jpg'),
+  process_steps: z
+    .array(
+      z.object({
+        id: z.union([z.string(), z.number()]),
+        title: z.string().trim().optional().default(''),
+        description: z.string().trim().optional().default(''),
+        order: z.number().int().min(0).optional().default(0),
+        is_active: z.boolean().optional().default(true),
+      }),
+    )
+    .optional()
+    .default([]),
+  principles_eyebrow: z.string().trim().optional().default(''),
+  principles_title: z.string().trim().optional().default(''),
+  cta_label: z.string().trim().optional().default('Visit Our Factory'),
+  cta_link: z.string().trim().optional().default('/contact'),
+  core_values: z
+    .array(
+      z.object({
+        id: z.union([z.string(), z.number()]),
+        title: z.string().trim().optional().default(''),
+        body: z.string().trim().optional().default(''),
+        image_url: z.string().trim().optional().default(''),
+        order: z.number().int().min(0).optional().default(0),
+        is_active: z.boolean().optional().default(true),
+      }),
+    )
+    .optional()
+    .default([]),
+});

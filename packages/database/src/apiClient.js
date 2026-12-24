@@ -90,6 +90,46 @@ export const apiClient = {
   updateContact: (payload) =>
     request('/api/contact', { method: 'PUT', body: JSON.stringify(payload) }),
 
+  // Hero Slides CRUD
+  getHeroSlides: () => request('/api/hero-slides'),
+  createHeroSlide: (payload) =>
+    request('/api/hero-slides', { method: 'POST', body: JSON.stringify(payload) }),
+  updateHeroSlide: (id, payload) =>
+    request(`/api/hero-slides/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  reorderHeroSlides: (orderedIds) =>
+    request('/api/hero-slides/reorder', {
+      method: 'PUT',
+      body: JSON.stringify({ orderedIds }),
+    }),
+  deleteHeroSlide: (id) =>
+    request(`/api/hero-slides/${id}`, { method: 'DELETE' }),
+
+  // Why Choose Us & Pillars CRUD
+  getWhyChooseUs: () => request('/api/why-choose-us'),
+  updateWhyChooseUs: (payload) =>
+    request('/api/why-choose-us', { method: 'PUT', body: JSON.stringify(payload) }),
+  createPillar: (payload) =>
+    request('/api/pillars', { method: 'POST', body: JSON.stringify(payload) }),
+  updatePillar: (id, payload) =>
+    request(`/api/pillars/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  reorderPillars: (orderedIds) =>
+    request('/api/pillars/reorder', {
+      method: 'PUT',
+      body: JSON.stringify({ orderedIds }),
+    }),
+  deletePillar: (id) =>
+    request(`/api/pillars/${id}`, { method: 'DELETE' }),
+
+  // Footer Settings
+  getFooter: () => request('/api/footer'),
+  updateFooter: (payload) =>
+    request('/api/footer', { method: 'PUT', body: JSON.stringify(payload) }),
+
+  // About Page Settings
+  getAbout: () => request('/api/about'),
+  updateAbout: (payload) =>
+    request('/api/about', { method: 'PUT', body: JSON.stringify(payload) }),
+
   // Upload
   uploadImage: async (file) => {
     const fd = new FormData();

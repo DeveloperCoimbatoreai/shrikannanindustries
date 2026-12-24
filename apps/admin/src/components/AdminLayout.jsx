@@ -1,18 +1,25 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutGrid, Phone, LogOut, ExternalLink, Home } from 'lucide-react';
+import { LayoutGrid, Phone, LogOut, ExternalLink, Home, Image, Layers, PanelBottom, Info } from 'lucide-react';
 import { ThemeToggle, EASE_EDITORIAL } from '@kannan/ui';
 import { useAuth } from '../context/AuthContext';
 
 const ADMIN_NAV = [
-  { to: '/commercial', label: 'Commercial Catalogue', icon: LayoutGrid },
+  { to: '/hero', label: 'Hero Slider', icon: Image },
+  { to: '/why-choose-us', label: 'Why Choose Us', icon: Layers },
+  { to: '/commercial', label: 'Commercial', icon: LayoutGrid },
   { to: '/home-interiors', label: 'Home Interiors', icon: Home },
-  { to: '/contact', label: 'Contact Properties', icon: Phone },
+  { to: '/about', label: 'About Page', icon: Info },
+  { to: '/contact', label: 'Contact', icon: Phone },
+  { to: '/footer', label: 'Footer', icon: PanelBottom },
 ];
 
-function AnimatedNavBar({ className = '' }) {
+function AnimatedNavBar({ className = '', compact = false }) {
   return (
-    <nav className={`flex items-center gap-2 ${className}`} aria-label="Admin navigation">
+    <nav
+      className={`flex items-center ${compact ? 'gap-1' : 'gap-2'} ${className}`}
+      aria-label="Admin navigation"
+    >
       {ADMIN_NAV.map((item) => {
         const Icon = item.icon;
         return (
@@ -21,7 +28,13 @@ function AnimatedNavBar({ className = '' }) {
             to={item.to}
             title={item.label}
             className={({ isActive }) =>
-              `relative inline-flex items-center justify-center rounded-lg px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+              `relative inline-flex shrink-0 items-center justify-center rounded-lg ${
+                compact
+                  ? isActive
+                    ? 'px-2.5 py-2 text-[11px] tracking-[0.08em]'
+                    : 'p-2 text-[11px]'
+                  : 'px-3 py-2 text-xs tracking-[0.12em]'
+              } font-semibold uppercase transition-colors ${
                 isActive
                   ? 'bg-[var(--brand-primary)]/12 text-[var(--brand-primary)]'
                   : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
@@ -36,7 +49,7 @@ function AnimatedNavBar({ className = '' }) {
                     <motion.span
                       key="label"
                       initial={{ width: 0, opacity: 0, marginLeft: 0 }}
-                      animate={{ width: 'auto', opacity: 1, marginLeft: 8 }}
+                      animate={{ width: 'auto', opacity: 1, marginLeft: compact ? 6 : 8 }}
                       exit={{ width: 0, opacity: 0, marginLeft: 0 }}
                       transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
                       className="overflow-hidden whitespace-nowrap"
@@ -103,8 +116,10 @@ export default function AdminLayout() {
         </div>
 
         {/* Mobile Animated Icon-to-Title Nav Bar */}
-        <div className="flex justify-center border-t border-[var(--border-subtle)] px-4 py-2 md:hidden">
-          <AnimatedNavBar />
+        <div className="w-full overflow-x-auto border-t border-[var(--border-subtle)] px-3 py-2 md:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mx-auto flex w-max items-center justify-center">
+            <AnimatedNavBar compact />
+          </div>
         </div>
       </header>
 
