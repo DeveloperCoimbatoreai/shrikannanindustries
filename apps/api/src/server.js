@@ -9,6 +9,7 @@ import {
   loginSchema,
   categorySchema,
   commercialItemSchema,
+  homeInteriorSchema,
   contactSettingsSchema,
 } from '@kannan/database';
 import { createStore, verifyPassword } from './db.js';
@@ -149,6 +150,39 @@ app.put('/api/commercial-items/:id', requireAdmin, async (req, res) => {
 
 app.delete('/api/commercial-items/:id', requireAdmin, async (req, res) => {
   await store.deleteCommercialItem(req.params.id);
+  res.json({ ok: true });
+});
+
+// Home Interiors CRUD
+app.get('/api/home-interiors', async (_req, res) => {
+  const items = await store.getHomeInteriors();
+  res.json(items);
+});
+
+app.post('/api/home-interiors', requireAdmin, async (req, res) => {
+  const parsed = homeInteriorSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const created = await store.createHomeInterior(parsed.data);
+  res.status(201).json(created);
+});
+
+app.put('/api/home-interiors/reorder', requireAdmin, async (req, res) => {
+  const { orderedIds } = req.body || {};
+  if (!Array.isArray(orderedIds)) return res.status(400).json({ error: 'orderedIds array required' });
+  const updated = await store.reorderHomeInteriors(orderedIds);
+  res.json(updated);
+});
+
+app.put('/api/home-interiors/:id', requireAdmin, async (req, res) => {
+  const parsed = homeInteriorSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const updated = await store.updateHomeInterior(req.params.id, parsed.data);
+  if (!updated) return res.status(404).json({ error: 'Home interior item not found' });
+  res.json(updated);
+});
+
+app.delete('/api/home-interiors/:id', requireAdmin, async (req, res) => {
+  await store.deleteHomeInterior(req.params.id);
   res.json({ ok: true });
 });
 

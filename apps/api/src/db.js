@@ -7,6 +7,7 @@ import {
   SEED_CATEGORIES,
   SEED_COMMERCIAL_ITEMS,
   SEED_CONTACT_SETTINGS,
+  SEED_HOME_INTERIORS,
 } from '@kannan/database';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -50,7 +51,8 @@ class JsonStore {
       const initial = {
         users: [DEFAULT_ADMIN],
         categories: [...SEED_CATEGORIES],
-        commercial_items: [...SEED_COMMERCIAL_ITEMS],
+        commercial_items: SEED_COMMERCIAL_ITEMS.map((i) => ({ ...i, is_active: true })),
+        home_interiors: [...SEED_HOME_INTERIORS],
         contact_settings: { ...SEED_CONTACT_SETTINGS },
       };
       fs.writeFileSync(STORE_PATH, JSON.stringify(initial, null, 2));
@@ -58,7 +60,12 @@ class JsonStore {
   }
 
   read() {
-    return JSON.parse(fs.readFileSync(STORE_PATH, 'utf8'));
+    const db = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8'));
+    if (!Array.isArray(db.home_interiors)) {
+      db.home_interiors = [...SEED_HOME_INTERIORS];
+      this.write(db);
+    }
+    return db;
   }
 
   write(data) {
@@ -140,11 +147,13 @@ class JsonStore {
     const item = {
       id: nextId,
       category_id: matchedCat?.id ?? payload.category_id ?? null,
-      category_name: payload.category_name,
-      header_text: payload.header_text,
-      title: payload.title,
-      description: payload.description,
-      image_url: payload.image_url,
+      category_name: payload.category_name || '',
+      header_text: payload.header_text || '',
+      title: payload.title || '',
+      description: payload.description || '',
+      image_url: payload.image_url || '',
+      image_placement: payload.image_placement || 'cover',
+      is_active: payload.is_active !== false,
       sort_order: payload.sort_order ?? db.commercial_items.length,
       created_at: new Date().toISOString(),
     };
@@ -171,6 +180,55 @@ class JsonStore {
   async deleteCommercialItem(id) {
     const db = this.read();
     db.commercial_items = db.commercial_items.filter((i) => i.id !== Number(id));
+    this.write(db);
+    return true;
+  }
+
+  async getHomeInteriors() {
+    const db = this.read();
+    return [...db.home_interiors].sort((a, b) => a.sort_order - b.sort_order);
+  }
+
+  async createHomeInterior(payload) {
+    const db = this.read();
+    const nextId = Math.max(0, ...db.home_interiors.map((i) => i.id)) + 1;
+    const item = {
+      id: nextId,
+      category: payload.category || '',
+      title: payload.title || '',
+      image_url: payload.image_url || '',
+      span: payload.span || 'md:col-span-1',
+      is_active: payload.is_active !== false,
+      sort_order: payload.sort_order ?? db.home_interiors.length,
+      created_at: new Date().toISOString(),
+    };
+    db.home_interiors.push(item);
+    this.write(db);
+    return item;
+  }
+
+  async updateHomeInterior(id, payload) {
+    const db = this.read();
+    const idx = db.home_interiors.findIndex((i) => i.id === Number(id));
+    if (idx === -1) return null;
+    db.home_interiors[idx] = { ...db.home_interiors[idx], ...payload, id: Number(id) };
+    this.write(db);
+    return db.home_interiors[idx];
+  }
+
+  async reorderHomeInteriors(orderedIds) {
+    const db = this.read();
+    orderedIds.forEach((id, index) => {
+      const item = db.home_interiors.find((i) => i.id === Number(id));
+      if (item) item.sort_order = index;
+    });
+    this.write(db);
+    return this.getHomeInteriors();
+  }
+
+  async deleteHomeInterior(id) {
+    const db = this.read();
+    db.home_interiors = db.home_interiors.filter((i) => i.id !== Number(id));
     this.write(db);
     return true;
   }
@@ -303,9 +361,18 @@ class PostgresStore {
 
   async createCommercialItem(p) {
     const { rows } = await this.pool.query(
-      `INSERT INTO commercial_items (category_id, category_name, header_text, title, description, image_url, sort_order)
-       VALUES ($1, $2, $3, $4, $5, $6, COALESCE($7, 0)) RETURNING *`,
-      [p.category_id ?? null, p.category_name, p.header_text, p.title, p.description, p.image_url, p.sort_order ?? 0],
+      `INSERT INTO commercial_items (category_id, category_name, header_text, title, description, image_url, image_placement, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE($8, 0)) RETURNING *`,
+      [
+        p.category_id ?? null,
+        p.category_name || '',
+        p.header_text || '',
+        p.title || '',
+        p.description || '',
+        p.image_url || '',
+        p.image_placement || 'cover',
+        p.sort_order ?? 0,
+      ],
     );
     return rows[0];
   }
@@ -313,9 +380,17 @@ class PostgresStore {
   async updateCommercialItem(id, p) {
     const { rows } = await this.pool.query(
       `UPDATE commercial_items
-       SET category_name = $1, header_text = $2, title = $3, description = $4, image_url = $5, updated_at = NOW()
-       WHERE id = $6 RETURNING *`,
-      [p.category_name, p.header_text, p.title, p.description, p.image_url, id],
+       SET category_name = $1, header_text = $2, title = $3, description = $4, image_url = $5, image_placement = $6, updated_at = NOW()
+       WHERE id = $7 RETURNING *`,
+      [
+        p.category_name || '',
+        p.header_text || '',
+        p.title || '',
+        p.description || '',
+        p.image_url || '',
+        p.image_placement || 'cover',
+        id,
+      ],
     );
     return rows[0] || null;
   }

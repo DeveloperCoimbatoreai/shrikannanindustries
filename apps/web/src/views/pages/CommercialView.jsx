@@ -15,6 +15,14 @@ import {
 import { useCommercialViewModel } from '../../viewmodels/useCommercialViewModel';
 import { PageShell, Reveal, EASE_EDITORIAL } from '../components/MotionPrimitives';
 
+const PLACEMENT_CLASS = {
+  cover: 'object-cover object-center',
+  contain: 'object-contain object-center',
+  top: 'object-cover object-top',
+  center: 'object-cover object-center',
+  bottom: 'object-cover object-bottom',
+};
+
 export default function CommercialView() {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const {
@@ -241,37 +249,45 @@ export default function CommercialView() {
                 >
                   <img
                     src={item.image}
-                    alt={item.title}
+                    alt={item.title || 'Product'}
                     loading="lazy"
                     decoding="async"
-                    className="catalogue-img h-full w-full object-cover"
+                    className={`catalogue-img h-full w-full ${PLACEMENT_CLASS[item.imagePlacement] || PLACEMENT_CLASS.cover}`}
                   />
-                  <span className="absolute top-2.5 left-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)]/92 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--brand-primary)] backdrop-blur-sm sm:top-3 sm:left-3 sm:px-3 sm:py-1 sm:text-[10px]">
-                    {item.tag}
-                  </span>
-                  <span className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-[#F7F2E8] opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-lg bg-black/65 text-[#F7F2E8] opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
                     <Maximize2 className="h-3.5 w-3.5" />
                   </span>
                 </button>
 
-                <div className="flex flex-1 flex-col px-1.5 pt-4 pb-1.5 sm:px-2 sm:pt-5 sm:pb-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)] sm:text-[11px]">
-                    {item.category}
-                  </p>
-                  <h2 className="mt-1 font-serif text-lg font-medium text-[var(--text-primary)] sm:text-2xl">
-                    {item.title}
-                  </h2>
-                  <p className="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--text-muted)] sm:mt-2 sm:text-sm">
-                    {item.description}
-                  </p>
+                <div className="flex flex-1 flex-col px-1.5 pt-3.5 pb-1.5 sm:px-2 sm:pt-4 sm:pb-2">
+                  {(item.category || item.tag) && (
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px]">
+                      {item.category && (
+                        <span className="text-[var(--brand-primary)]">{item.category}</span>
+                      )}
+                      {item.tag && (
+                        <span className="ml-auto text-[var(--text-muted)]">{item.tag}</span>
+                      )}
+                    </div>
+                  )}
+                  {item.title && (
+                    <h2 className="font-serif text-lg font-medium text-[var(--text-primary)] sm:text-2xl">
+                      {item.title}
+                    </h2>
+                  )}
+                  {item.description && (
+                    <p className="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--text-muted)] sm:mt-2 sm:text-sm">
+                      {item.description}
+                    </p>
+                  )}
                   <div className="mt-4 border-t border-[var(--border-subtle)] pt-3 sm:mt-5 sm:pt-4">
                     <Link
                       to={`/contact?category=${encodeURIComponent(
-                        item.category,
-                      )}&design=${encodeURIComponent(item.title)}`}
+                        item.category || '',
+                      )}&design=${encodeURIComponent(item.title || '')}`}
                       className="inline-flex w-full items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--brand-primary)] transition-colors duration-300 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[#F7F2E8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] sm:px-4 sm:py-2.5 sm:text-xs sm:tracking-[0.12em]"
                     >
-                      Customize
+                      Enquire
                       <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </Link>
                   </div>

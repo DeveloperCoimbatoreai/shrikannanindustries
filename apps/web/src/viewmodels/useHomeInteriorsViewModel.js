@@ -1,12 +1,40 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { apiClient, resolveImageUrl } from '@kannan/database';
 import { HOME_INTERIOR_GALLERY } from '../models/catalogueModel';
 
 export function useHomeInteriorsViewModel() {
+  const [gallery, setGallery] = useState(HOME_INTERIOR_GALLERY);
   const [lightboxItem, setLightboxItem] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .getHomeInteriors()
+      .then((items) => {
+        if (!active || !Array.isArray(items)) return;
+        setGallery(
+          items
+            .filter((it) => it.is_active !== false)
+            .map((it) => ({
+              id: String(it.id),
+              title: it.title || '',
+              category: it.category || '',
+              image: resolveImageUrl(it.image_url),
+              span: it.span || 'md:col-span-1',
+            })),
+        );
+      })
+      .catch(() => {
+        // Fallback silently to local seed gallery when API is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const openLightbox = (item) => {
     setLightboxItem(item);
@@ -53,7 +81,7 @@ export function useHomeInteriorsViewModel() {
   const onPointerUp = () => setIsDragging(false);
 
   return {
-    gallery: HOME_INTERIOR_GALLERY,
+    gallery,
     lightboxItem,
     openLightbox,
     closeLightbox,

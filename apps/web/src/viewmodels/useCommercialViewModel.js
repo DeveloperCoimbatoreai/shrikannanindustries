@@ -32,16 +32,19 @@ export function useCommercialViewModel() {
         }
         if (Array.isArray(prodItems) && prodItems.length > 0) {
           setItems(
-            prodItems.map((it, idx) => ({
-              id: String(it.id),
-              numericId: Number(it.id) || idx + 1,
-              createdAt: it.created_at ? Date.parse(it.created_at) || 0 : 0,
-              title: it.title,
-              category: it.category_name,
-              description: it.description,
-              image: resolveImageUrl(it.image_url),
-              tag: it.header_text,
-            })),
+            prodItems
+              .filter((it) => it.is_active !== false)
+              .map((it, idx) => ({
+                id: String(it.id),
+                numericId: Number(it.id) || idx + 1,
+                createdAt: it.created_at ? Date.parse(it.created_at) || 0 : 0,
+                title: it.title || '',
+                category: it.category_name || '',
+                description: it.description || '',
+                image: resolveImageUrl(it.image_url),
+                imagePlacement: it.image_placement || 'cover',
+                tag: it.header_text || '',
+              })),
           );
         }
       })

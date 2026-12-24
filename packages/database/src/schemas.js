@@ -10,13 +10,26 @@ export const categorySchema = z.object({
   sort_order: z.number().int().min(0).optional(),
 });
 
+export const IMAGE_PLACEMENTS = ['cover', 'contain', 'top', 'center', 'bottom'];
+
 export const commercialItemSchema = z.object({
   category_id: z.number().int().positive().nullable().optional(),
-  category_name: z.string().trim().min(1, 'Category is required'),
-  header_text: z.string().trim().min(1, 'Image header / badge text is required').max(40),
-  title: z.string().trim().min(2, 'Image title is required').max(120),
-  description: z.string().trim().min(4, 'Image description is required').max(500),
-  image_url: z.string().trim().min(1, 'Image is required'),
+  category_name: z.string().trim().optional().default(''),
+  header_text: z.string().trim().max(40).optional().default(''),
+  title: z.string().trim().max(120).optional().default(''),
+  description: z.string().trim().max(500).optional().default(''),
+  image_url: z.string().trim().optional().default(''),
+  image_placement: z.enum(IMAGE_PLACEMENTS).optional().default('cover'),
+  is_active: z.boolean().optional().default(true),
+  sort_order: z.number().int().min(0).optional(),
+});
+
+export const homeInteriorSchema = z.object({
+  category: z.string().trim().optional().default(''),
+  title: z.string().trim().max(120).optional().default(''),
+  image_url: z.string().trim().optional().default(''),
+  span: z.string().trim().optional().default('md:col-span-1'),
+  is_active: z.boolean().optional().default(true),
   sort_order: z.number().int().min(0).optional(),
 });
 

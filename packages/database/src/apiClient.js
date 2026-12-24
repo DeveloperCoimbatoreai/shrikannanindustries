@@ -71,6 +71,20 @@ export const apiClient = {
   deleteCommercialItem: (id) =>
     request(`/api/commercial-items/${id}`, { method: 'DELETE' }),
 
+  // Home Interiors CRUD
+  getHomeInteriors: () => request('/api/home-interiors'),
+  createHomeInterior: (payload) =>
+    request('/api/home-interiors', { method: 'POST', body: JSON.stringify(payload) }),
+  updateHomeInterior: (id, payload) =>
+    request(`/api/home-interiors/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  reorderHomeInteriors: (orderedIds) =>
+    request('/api/home-interiors/reorder', {
+      method: 'PUT',
+      body: JSON.stringify({ orderedIds }),
+    }),
+  deleteHomeInterior: (id) =>
+    request(`/api/home-interiors/${id}`, { method: 'DELETE' }),
+
   // Contact Settings
   getContact: () => request('/api/contact'),
   updateContact: (payload) =>

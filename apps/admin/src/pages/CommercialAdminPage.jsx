@@ -13,12 +13,53 @@ import {
 import { apiClient, resolveImageUrl } from '@kannan/database';
 
 const EMPTY_ITEM = {
-  category_name: 'Office Furniture',
-  header_text: 'Made to Order',
+  category_name: '',
+  header_text: '',
   title: '',
   description: '',
   image_url: '',
+  image_placement: 'cover',
+  is_active: true,
 };
+
+const PLACEMENT_OPTIONS = [
+  { value: 'cover', label: 'Cover' },
+  { value: 'contain', label: 'Contain' },
+  { value: 'top', label: 'Top' },
+  { value: 'center', label: 'Center' },
+  { value: 'bottom', label: 'Bottom' },
+];
+
+const PLACEMENT_CLASS = {
+  cover: 'object-cover object-center',
+  contain: 'object-contain object-center',
+  top: 'object-cover object-top',
+  center: 'object-cover object-center',
+  bottom: 'object-cover object-bottom',
+};
+
+function ToggleSwitch({ checked, onChange, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={`Toggle ${label}`}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-lg border transition-colors ${
+        checked
+          ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)]'
+          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
+      }`}
+    >
+      <span
+        className={`inline-block h-3.5 w-3.5 rounded-sm bg-[#F7F2E8] shadow-xs transition-transform ${
+          checked ? 'translate-x-4' : 'translate-x-0.5'
+        }`}
+      />
+    </button>
+  );
+}
 
 export default function CommercialAdminPage() {
   const [categories, setCategories] = useState([]);
@@ -35,7 +76,8 @@ export default function CommercialAdminPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItemId, setEditingItemId] = useState(null);
   const [itemForm, setItemForm] = useState(EMPTY_ITEM);
-  const [itemErrors, setItemErrors] = useState({});
+  const [showCategory, setShowCategory] = useState(true);
+  const [showHeaderText, setShowHeaderText] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
 
@@ -119,28 +161,47 @@ export default function CommercialAdminPage() {
     flash('Category order saved');
   };
 
-  // Commercial Items CRUD
+  // Commercial Items CRUD (all fields optional)
   const openCreateModal = () => {
     setEditingItemId(null);
-    setItemErrors({});
+    setShowCategory(true);
+    setShowHeaderText(true);
     setItemForm({
       ...EMPTY_ITEM,
-      category_name: categories[0]?.name || 'Office Furniture',
+      category_name: categories[0]?.name || '',
     });
     setModalOpen(true);
   };
 
   const openEditModal = (item) => {
     setEditingItemId(item.id);
-    setItemErrors({});
+    setShowCategory(Boolean(item.category_name));
+    setShowHeaderText(Boolean(item.header_text));
     setItemForm({
-      category_name: item.category_name,
-      header_text: item.header_text,
-      title: item.title,
-      description: item.description,
-      image_url: item.image_url,
+      category_name: item.category_name || '',
+      header_text: item.header_text || '',
+      title: item.title || '',
+      description: item.description || '',
+      image_url: item.image_url || '',
+      image_placement: item.image_placement || 'cover',
+      is_active: item.is_active !== false,
     });
     setModalOpen(true);
+  };
+
+  const handleToggleItemActive = async (item) => {
+    const nextActive = item.is_active === false;
+    await apiClient.updateCommercialItem(item.id, {
+      category_name: item.category_name || '',
+      header_text: item.header_text || '',
+      title: item.title || '',
+      description: item.description || '',
+      image_url: item.image_url || '',
+      image_placement: item.image_placement || 'cover',
+      is_active: nextActive,
+    });
+    await loadAll();
+    flash(nextActive ? 'Item set to Active (visible on site)' : 'Item hidden from user site');
   };
 
   const handleFileUpload = async (e) => {
@@ -150,32 +211,24 @@ export default function CommercialAdminPage() {
     try {
       const { url } = await apiClient.uploadImage(file);
       setItemForm((prev) => ({ ...prev, image_url: url }));
-      setItemErrors((prev) => ({ ...prev, image_url: '' }));
     } finally {
       setUploading(false);
     }
   };
 
-  const validateItemForm = () => {
-    const errs = {};
-    if (!itemForm.category_name?.trim()) errs.category_name = 'Category is required.';
-    if (!itemForm.header_text?.trim()) errs.header_text = 'Image header text cannot be empty.';
-    if (!itemForm.title?.trim()) errs.title = 'Image title cannot be empty.';
-    if (!itemForm.description?.trim()) errs.description = 'Image description cannot be empty.';
-    if (!itemForm.image_url?.trim()) errs.image_url = 'Product image is required.';
-    setItemErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
   const handleSaveItem = async (e) => {
     e.preventDefault();
-    if (!validateItemForm()) return;
+    const payload = {
+      ...itemForm,
+      category_name: showCategory ? itemForm.category_name : '',
+      header_text: showHeaderText ? itemForm.header_text : '',
+    };
     if (editingItemId) {
-      if (!window.confirm(`Save changes to "${itemForm.title.trim()}"?`)) return;
-      await apiClient.updateCommercialItem(editingItemId, itemForm);
+      if (!window.confirm(`Save changes to "${payload.title || 'this product'}"?`)) return;
+      await apiClient.updateCommercialItem(editingItemId, payload);
       flash('Product updated');
     } else {
-      await apiClient.createCommercialItem(itemForm);
+      await apiClient.createCommercialItem(payload);
       flash('Product created');
     }
     setModalOpen(false);
@@ -183,18 +236,15 @@ export default function CommercialAdminPage() {
   };
 
   const handleDeleteItem = async (item) => {
-    if (!window.confirm(`Are you sure you want to delete "${item.title}"?`)) return;
+    if (!window.confirm(`Are you sure you want to delete "${item.title || 'this product'}"?`))
+      return;
     await apiClient.deleteCommercialItem(item.id);
     await loadAll();
     flash('Product deleted');
   };
 
-  const fieldClass = (hasErr) =>
-    `w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-all ${
-      hasErr
-        ? 'border-[#D93829] bg-[#D93829]/5 ring-2 ring-[#D93829]/30'
-        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] focus:border-[var(--brand-primary)]'
-    }`;
+  const inputClass =
+    'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--brand-primary)]';
 
   return (
     <div className="space-y-12">
@@ -208,14 +258,14 @@ export default function CommercialAdminPage() {
           </h1>
         </div>
         {statusMsg && (
-          <span className="rounded-full bg-[var(--brand-primary)]/15 px-4 py-1.5 text-xs font-semibold text-[var(--brand-primary)]">
+          <span className="border-l-2 border-[var(--brand-primary)] pl-3 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-primary)]">
             {statusMsg}
           </span>
         )}
       </div>
 
       {/* Categories Panel */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
         <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
           Categories (Create, Edit, Reorder &amp; Delete)
         </h2>
@@ -230,7 +280,7 @@ export default function CommercialAdminPage() {
                 setNewCatName(e.target.value);
                 if (newCatError) setNewCatError('');
               }}
-              className={`flex-1 min-w-[220px] rounded-xl border px-4 py-2.5 text-sm text-[var(--text-primary)] outline-none transition-all ${
+              className={`flex-1 min-w-[220px] rounded-lg border px-4 py-2.5 text-sm text-[var(--text-primary)] outline-none transition-all ${
                 newCatError
                   ? 'border-[#D93829] bg-[#D93829]/5 ring-2 ring-[#D93829]/30'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-primary)] focus:border-[var(--brand-primary)]'
@@ -238,7 +288,7 @@ export default function CommercialAdminPage() {
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
             >
               <Plus className="h-4 w-4" />
               Add Category
@@ -249,7 +299,7 @@ export default function CommercialAdminPage() {
           )}
         </form>
 
-        <div className="mt-5 divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]">
+        <div className="mt-5 divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)]">
           {categories.map((cat, idx) => (
             <div
               key={cat.id}
@@ -293,7 +343,9 @@ export default function CommercialAdminPage() {
                   )}
                 </div>
               ) : (
-                <span className="text-sm font-medium">{cat.name}</span>
+                <span className="text-sm font-medium text-[var(--text-primary)]">
+                  {cat.name}
+                </span>
               )}
 
               <div className="flex items-center gap-1.5">
@@ -379,7 +431,7 @@ export default function CommercialAdminPage() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
             >
               <Plus className="h-4 w-4" />
               Add Product
@@ -391,26 +443,45 @@ export default function CommercialAdminPage() {
           {filteredItems.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
+              className="flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
             >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[var(--bg-primary)]">
-                <img
-                  src={resolveImageUrl(item.image_url)}
-                  alt={item.title}
-                  className="h-full w-full object-cover"
-                />
-                <span className="absolute top-2.5 left-2.5 rounded-full bg-[var(--bg-primary)]/90 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
-                  {item.header_text}
-                </span>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[var(--bg-primary)]">
+                {item.image_url ? (
+                  <img
+                    src={resolveImageUrl(item.image_url)}
+                    alt={item.title || 'Product'}
+                    className={`h-full w-full ${PLACEMENT_CLASS[item.image_placement] || PLACEMENT_CLASS.cover}`}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-xs text-[var(--text-muted)]">
+                    No Image
+                  </div>
+                )}
               </div>
-              <div className="flex flex-1 flex-col px-1 pt-4 pb-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
-                  {item.category_name}
-                </p>
-                <h3 className="mt-1 font-serif text-xl font-medium">{item.title}</h3>
-                <p className="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--text-muted)]">
-                  {item.description}
-                </p>
+
+              <div className="flex flex-1 flex-col px-1 pt-3.5 pb-1">
+                {(item.category_name || item.header_text) && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em]">
+                    {item.category_name && (
+                      <span className="text-[var(--brand-primary)]">
+                        {item.category_name}
+                      </span>
+                    )}
+                    {item.header_text && (
+                      <span className="text-[var(--text-muted)]">{item.header_text}</span>
+                    )}
+                  </div>
+                )}
+                {item.title && (
+                  <h3 className="mt-1 font-serif text-xl font-medium text-[var(--text-primary)]">
+                    {item.title}
+                  </h3>
+                )}
+                {item.description && (
+                  <p className="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                    {item.description}
+                  </p>
+                )}
                 <div className="mt-4 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
                   <button
                     type="button"
@@ -434,7 +505,7 @@ export default function CommercialAdminPage() {
         </div>
       </section>
 
-      {/* Add / Edit Item Modal with Red Glow Validation */}
+      {/* Add / Edit Product Modal — All Fields Optional + Toggles + Image Placement */}
       {modalOpen && (
         <div
           onClick={() => setModalOpen(false)}
@@ -442,7 +513,7 @@ export default function CommercialAdminPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-6 shadow-2xl"
+            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-2xl font-medium">
@@ -451,105 +522,104 @@ export default function CommercialAdminPage() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-full p-2 hover:bg-[var(--bg-surface)]"
+                className="rounded-lg p-2 hover:bg-[var(--bg-surface)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveItem} noValidate className="mt-5 space-y-4">
+            <form onSubmit={handleSaveItem} noValidate className="mt-5 space-y-5">
+              {/* Conditional Fields with Toggle Switches */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                    Category *
-                  </label>
-                  <select
-                    value={itemForm.category_name}
-                    onChange={(e) => {
-                      setItemForm((p) => ({ ...p, category_name: e.target.value }));
-                      setItemErrors((p) => ({ ...p, category_name: '' }));
-                    }}
-                    className={fieldClass(itemErrors.category_name)}
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                  {itemErrors.category_name && (
-                    <p className="mt-1 text-xs font-medium text-[#D93829]">
-                      {itemErrors.category_name}
-                    </p>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                      Category
+                    </label>
+                    <ToggleSwitch
+                      checked={showCategory}
+                      onChange={setShowCategory}
+                      label="Category"
+                    />
+                  </div>
+                  {showCategory && (
+                    <select
+                      value={itemForm.category_name}
+                      onChange={(e) =>
+                        setItemForm((p) => ({ ...p, category_name: e.target.value }))
+                      }
+                      className={inputClass}
+                    >
+                      <option value="">None</option>
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.name}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
                   )}
                 </div>
+
                 <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                    Image Header Text (Badge) *
-                  </label>
-                  <input
-                    value={itemForm.header_text}
-                    onChange={(e) => {
-                      setItemForm((p) => ({ ...p, header_text: e.target.value }));
-                      setItemErrors((p) => ({ ...p, header_text: '' }));
-                    }}
-                    placeholder="e.g., Made to Order"
-                    className={fieldClass(itemErrors.header_text)}
-                  />
-                  {itemErrors.header_text && (
-                    <p className="mt-1 text-xs font-medium text-[#D93829]">
-                      {itemErrors.header_text}
-                    </p>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                      Image Header Text
+                    </label>
+                    <ToggleSwitch
+                      checked={showHeaderText}
+                      onChange={setShowHeaderText}
+                      label="Image Header Text"
+                    />
+                  </div>
+                  {showHeaderText && (
+                    <input
+                      value={itemForm.header_text}
+                      onChange={(e) =>
+                        setItemForm((p) => ({ ...p, header_text: e.target.value }))
+                      }
+                      placeholder="e.g., Made to Order"
+                      className={inputClass}
+                    />
                   )}
                 </div>
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  Image Title *
+                  Image Title
                 </label>
                 <input
                   value={itemForm.title}
-                  onChange={(e) => {
-                    setItemForm((p) => ({ ...p, title: e.target.value }));
-                    setItemErrors((p) => ({ ...p, title: '' }));
-                  }}
+                  onChange={(e) =>
+                    setItemForm((p) => ({ ...p, title: e.target.value }))
+                  }
                   placeholder="e.g., Executive Workstation Desk"
-                  className={fieldClass(itemErrors.title)}
+                  className={inputClass}
                 />
-                {itemErrors.title && (
-                  <p className="mt-1 text-xs font-medium text-[#D93829]">
-                    {itemErrors.title}
-                  </p>
-                )}
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  Image Description *
+                  Image Description
                 </label>
                 <textarea
                   rows={3}
                   value={itemForm.description}
-                  onChange={(e) => {
-                    setItemForm((p) => ({ ...p, description: e.target.value }));
-                    setItemErrors((p) => ({ ...p, description: '' }));
-                  }}
-                  className={`${fieldClass(itemErrors.description)} resize-none`}
+                  onChange={(e) =>
+                    setItemForm((p) => ({ ...p, description: e.target.value }))
+                  }
+                  placeholder="Short description of the product..."
+                  className={`${inputClass} resize-none`}
                 />
-                {itemErrors.description && (
-                  <p className="mt-1 text-xs font-medium text-[#D93829]">
-                    {itemErrors.description}
-                  </p>
-                )}
               </div>
 
-              <div>
-                <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  Product Image (Upload or URL) *
+              {/* Product Image + Live Image Placement Selector */}
+              <div className="space-y-3">
+                <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  Product Image (Upload or URL)
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold hover:border-[var(--brand-primary)]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold hover:border-[var(--brand-primary)]">
                     <Upload className="h-4 w-4 text-[var(--brand-primary)]" />
                     {uploading ? 'Uploading...' : 'Upload Image'}
                     <input
@@ -561,25 +631,50 @@ export default function CommercialAdminPage() {
                   </label>
                   <input
                     value={itemForm.image_url}
-                    onChange={(e) => {
-                      setItemForm((p) => ({ ...p, image_url: e.target.value }));
-                      setItemErrors((p) => ({ ...p, image_url: '' }));
-                    }}
+                    onChange={(e) =>
+                      setItemForm((p) => ({ ...p, image_url: e.target.value }))
+                    }
                     placeholder="/images/office/1.jpg or uploaded URL"
-                    className={`flex-1 min-w-[200px] ${fieldClass(itemErrors.image_url)}`}
+                    className={`flex-1 min-w-[200px] ${inputClass}`}
                   />
                 </div>
-                {itemErrors.image_url && (
-                  <p className="mt-1 text-xs font-medium text-[#D93829]">
-                    {itemErrors.image_url}
-                  </p>
-                )}
+
+                {/* Image Placement Control */}
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                    Image Placement
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {PLACEMENT_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          setItemForm((p) => ({ ...p, image_placement: opt.value }))
+                        }
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          itemForm.image_placement === opt.value
+                            ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[#F7F2E8]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--brand-primary)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Real-time Thumbnail Preview */}
                 {itemForm.image_url && (
-                  <img
-                    src={resolveImageUrl(itemForm.image_url)}
-                    alt="Preview"
-                    className="mt-3 h-40 w-full rounded-xl object-cover"
-                  />
+                  <div className="aspect-[4/3] max-h-52 w-full overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                    <img
+                      src={resolveImageUrl(itemForm.image_url)}
+                      alt="Thumbnail preview"
+                      className={`h-full w-full transition-all duration-300 ${
+                        PLACEMENT_CLASS[itemForm.image_placement] || PLACEMENT_CLASS.cover
+                      }`}
+                    />
+                  </div>
                 )}
               </div>
 
@@ -587,13 +682,13 @@ export default function CommercialAdminPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[var(--border-subtle)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em]"
+                  className="rounded-lg border border-[var(--border-subtle)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[var(--brand-primary)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
+                  className="rounded-lg bg-[var(--brand-primary)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
                 >
                   {editingItemId ? 'Save Changes' : 'Create Product'}
                 </button>
