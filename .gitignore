@@ -1,5 +1,8 @@
 node_modules/
 dist/
+apps/*/dist/
+apps/api/data/
+apps/api/uploads/
 .DS_Store
 *.rar
 *.zip

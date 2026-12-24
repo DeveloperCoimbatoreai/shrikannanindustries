@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Globe, Instagram, Facebook } from 'lucide-react';
+import { Phone, Mail, MapPin, Globe } from 'lucide-react';
 import { BRAND_MODEL, NAV_LINKS } from '../../models/brandModel';
 
 export default function Footer() {
@@ -31,30 +31,6 @@ export default function Footer() {
               interiors across South India.{' '}
               <span className="italic text-[#2C2A27]">{brand.tagline}.</span>
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#D93829]/30 bg-[#F7F2E8] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D93829]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#D93829]" />
-                25+ Years of Experience
-              </div>
-              <a
-                href={brand.instagram}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Shri Kannan Industries Instagram"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#14769B]/25 bg-[#F7F2E8] text-[#14769B] transition-colors hover:bg-[#14769B] hover:text-[#F7F2E8]"
-              >
-                <Instagram className="h-4 w-4" />
-              </a>
-              <a
-                href={brand.facebook}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Shri Kannan Industries Facebook"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#14769B]/25 bg-[#F7F2E8] text-[#14769B] transition-colors hover:bg-[#14769B] hover:text-[#F7F2E8]"
-              >
-                <Facebook className="h-4 w-4" />
-              </a>
-            </div>
           </div>
 
           {/* Quick Links */}

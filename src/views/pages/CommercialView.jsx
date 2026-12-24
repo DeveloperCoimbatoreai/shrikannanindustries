@@ -42,8 +42,8 @@ export default function CommercialView() {
           </p>
         </Reveal>
 
-        {/* Filter Tabs */}
-        <div className="mt-10 flex flex-wrap gap-2.5 border-b border-[#2C2A27]/10 pb-6">
+        {/* Editorial Underline Filter Tabs */}
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-[#2C2A27]/12">
           {categories.map((cat) => {
             const isActive = activeTab === cat;
             return (
@@ -51,20 +51,20 @@ export default function CommercialView() {
                 key={cat}
                 type="button"
                 onClick={() => selectTab(cat)}
-                className={`relative rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                className={`relative pb-3.5 text-xs font-semibold uppercase tracking-[0.18em] transition-colors duration-300 ${
                   isActive
-                    ? 'text-[#F7F2E8]'
-                    : 'border border-[#2C2A27]/15 bg-[#EFE8DA]/60 text-[#2C2A27] hover:border-[#14769B] hover:text-[#14769B]'
+                    ? 'text-[#14769B]'
+                    : 'text-[#5C564E] hover:text-[#2C2A27]'
                 }`}
               >
+                <span className="relative z-10">{cat}</span>
                 {isActive && (
                   <motion.span
-                    layoutId="commercial-pill"
+                    layoutId="commercial-underline"
                     transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                    className="absolute inset-0 rounded-full bg-[#14769B]"
+                    className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-[#14769B]"
                   />
                 )}
-                <span className="relative z-10">{cat}</span>
               </button>
             );
           })}
@@ -124,7 +124,7 @@ export default function CommercialView() {
                       to={`/contact?category=${encodeURIComponent(
                         item.category,
                       )}&design=${encodeURIComponent(item.title)}`}
-                      className="inline-flex w-full items-center justify-between rounded-full bg-[#F7F2E8] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0E4F69] transition-colors duration-300 hover:bg-[#14769B] hover:text-[#F7F2E8] sm:px-4 sm:py-2.5 sm:text-xs sm:tracking-[0.12em]"
+                      className="inline-flex w-full items-center justify-between rounded-lg bg-[#F7F2E8] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0E4F69] transition-colors duration-300 hover:bg-[#14769B] hover:text-[#F7F2E8] sm:px-4 sm:py-2.5 sm:text-xs sm:tracking-[0.12em]"
                     >
                       Customize
                       <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

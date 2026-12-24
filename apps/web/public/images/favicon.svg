@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Blue K -->
+  <path d="M24 20 H48 L41 56 L17 69 Z" fill="#0095D9" />
+  <path d="M16 79 L41 66 L36 92 H13 Z" fill="#0095D9" />
+  <path d="M51 64 L66 52 L83 92 H59 Z" fill="#0095D9" />
+  <!-- Red Swoosh -->
+  <path d="M2 88 C28 82 58 63 82 22 C63 54 34 70 4 74 Z" fill="#E31E24" />
+  <!-- Red Star -->
+  <polygon points="84,4 87.8,13.2 97.6,13.5 89.8,19.4 92.5,28.8 84,23.2 75.5,28.8 78.2,19.4 70.4,13.5 80.2,13.2" fill="#E31E24" />
+</svg>

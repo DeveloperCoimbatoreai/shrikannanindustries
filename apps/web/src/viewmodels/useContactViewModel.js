@@ -1,0 +1,93 @@
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { apiClient } from '@kannan/database';
+import { BRAND_MODEL } from '../models/brandModel';
+import { CONTACT_CATEGORIES } from '../models/catalogueModel';
+
+const INITIAL_FORM = {
+  name: '',
+  contact: '',
+  category: 'Office Furniture',
+  materialNotes: '',
+  message: '',
+};
+
+export function useContactViewModel() {
+  const [searchParams] = useSearchParams();
+  const [brand, setBrand] = useState({
+    ...BRAND_MODEL,
+    mapEmbedUrl: 'https://www.google.com/maps?q=Ganapathy,+Coimbatore+641006&output=embed',
+    mapLink: 'https://maps.google.com/?q=Ganapathy,+Coimbatore+641006',
+    instagramHandle: 'shrikannanindustries',
+    facebookName: 'Sk Furn',
+  });
+  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState(INITIAL_FORM);
+
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .getContact()
+      .then((c) => {
+        if (!active || !c) return;
+        setBrand((prev) => ({
+          ...prev,
+          address: c.address || prev.address,
+          phones: Array.isArray(c.phones) && c.phones.length ? c.phones : prev.phones,
+          emails: Array.isArray(c.emails) && c.emails.length ? c.emails : prev.emails,
+          websiteLabel: c.catalogue_name || prev.websiteLabel,
+          website: c.catalogue_url || prev.website,
+          hours: c.factory_hours || prev.hours,
+          mapEmbedUrl: c.google_maps_embed_url || prev.mapEmbedUrl,
+          mapLink: c.google_maps_link || prev.mapLink,
+          instagramHandle: c.instagram_handle || prev.instagramHandle,
+          instagram: c.instagram_url || prev.instagram,
+          facebookName: c.facebook_name || prev.facebookName,
+          facebook: c.facebook_url || prev.facebook,
+        }));
+      })
+      .catch(() => {
+        // Fallback silently to static BRAND_MODEL
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const cat = searchParams.get('category');
+    const design = searchParams.get('design');
+    if (cat || design) {
+      setForm((prev) => ({
+        ...prev,
+        category: cat && CONTACT_CATEGORIES.includes(cat) ? cat : prev.category,
+        materialNotes: design ? `Interested in: ${design}` : prev.materialNotes,
+      }));
+    }
+  }, [searchParams]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+  };
+
+  const resetForm = () => {
+    setSubmitted(false);
+    setForm(INITIAL_FORM);
+  };
+
+  return {
+    brand,
+    categories: CONTACT_CATEGORIES,
+    form,
+    submitted,
+    handleChange,
+    handleSubmit,
+    resetForm,
+  };
+}

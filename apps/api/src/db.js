@@ -1,0 +1,366 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import pg from 'pg';
+import {
+  SEED_CATEGORIES,
+  SEED_COMMERCIAL_ITEMS,
+  SEED_CONTACT_SETTINGS,
+} from '@kannan/database';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DATA_DIR = path.resolve(__dirname, '../data');
+const STORE_PATH = path.join(DATA_DIR, 'store.json');
+const SCHEMA_PATH = path.resolve(__dirname, '../../../packages/database/schema.sql');
+
+export function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+export function verifyPassword(password, stored) {
+  const [salt, key] = stored.split(':');
+  if (!salt || !key) return false;
+  const hash = crypto.scryptSync(password, salt, 64);
+  const keyBuf = Buffer.from(key, 'hex');
+  return hash.length === keyBuf.length && crypto.timingSafeEqual(hash, keyBuf);
+}
+
+function slugify(str) {
+  return str
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+const DEFAULT_ADMIN = {
+  id: 1,
+  email: process.env.ADMIN_EMAIL || 'admin@kannanfurniture.com',
+  password_hash: hashPassword(process.env.ADMIN_PASSWORD || 'Admin@1234'),
+  name: 'Shri Kannan Admin',
+  role: 'admin',
+};
+
+class JsonStore {
+  constructor() {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (!fs.existsSync(STORE_PATH)) {
+      const initial = {
+        users: [DEFAULT_ADMIN],
+        categories: [...SEED_CATEGORIES],
+        commercial_items: [...SEED_COMMERCIAL_ITEMS],
+        contact_settings: { ...SEED_CONTACT_SETTINGS },
+      };
+      fs.writeFileSync(STORE_PATH, JSON.stringify(initial, null, 2));
+    }
+  }
+
+  read() {
+    return JSON.parse(fs.readFileSync(STORE_PATH, 'utf8'));
+  }
+
+  write(data) {
+    fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2));
+  }
+
+  async init() {
+    return 'json-fallback';
+  }
+
+  async findUserByEmail(email) {
+    const db = this.read();
+    return db.users.find((u) => u.email.toLowerCase() === email.toLowerCase()) || null;
+  }
+
+  async getCategories() {
+    const db = this.read();
+    return [...db.categories].sort((a, b) => a.sort_order - b.sort_order);
+  }
+
+  async createCategory({ name, sort_order }) {
+    const db = this.read();
+    const nextId = Math.max(0, ...db.categories.map((c) => c.id)) + 1;
+    const item = {
+      id: nextId,
+      name,
+      slug: slugify(name),
+      sort_order: sort_order ?? db.categories.length,
+    };
+    db.categories.push(item);
+    this.write(db);
+    return item;
+  }
+
+  async updateCategory(id, { name, sort_order }) {
+    const db = this.read();
+    const cat = db.categories.find((c) => c.id === Number(id));
+    if (!cat) return null;
+    const oldName = cat.name;
+    cat.name = name;
+    cat.slug = slugify(name);
+    if (typeof sort_order === 'number') cat.sort_order = sort_order;
+    // Keep commercial items synced when category is renamed
+    db.commercial_items.forEach((it) => {
+      if (it.category_id === cat.id || it.category_name === oldName) {
+        it.category_name = name;
+      }
+    });
+    this.write(db);
+    return cat;
+  }
+
+  async reorderCategories(orderedIds) {
+    const db = this.read();
+    orderedIds.forEach((id, index) => {
+      const cat = db.categories.find((c) => c.id === Number(id));
+      if (cat) cat.sort_order = index;
+    });
+    this.write(db);
+    return this.getCategories();
+  }
+
+  async deleteCategory(id) {
+    const db = this.read();
+    db.categories = db.categories.filter((c) => c.id !== Number(id));
+    this.write(db);
+    return true;
+  }
+
+  async getCommercialItems() {
+    const db = this.read();
+    return [...db.commercial_items].sort((a, b) => a.sort_order - b.sort_order);
+  }
+
+  async createCommercialItem(payload) {
+    const db = this.read();
+    const nextId = Math.max(0, ...db.commercial_items.map((i) => i.id)) + 1;
+    const matchedCat = db.categories.find((c) => c.name === payload.category_name);
+    const item = {
+      id: nextId,
+      category_id: matchedCat?.id ?? payload.category_id ?? null,
+      category_name: payload.category_name,
+      header_text: payload.header_text,
+      title: payload.title,
+      description: payload.description,
+      image_url: payload.image_url,
+      sort_order: payload.sort_order ?? db.commercial_items.length,
+      created_at: new Date().toISOString(),
+    };
+    db.commercial_items.push(item);
+    this.write(db);
+    return item;
+  }
+
+  async updateCommercialItem(id, payload) {
+    const db = this.read();
+    const idx = db.commercial_items.findIndex((i) => i.id === Number(id));
+    if (idx === -1) return null;
+    const matchedCat = db.categories.find((c) => c.name === payload.category_name);
+    db.commercial_items[idx] = {
+      ...db.commercial_items[idx],
+      ...payload,
+      id: Number(id),
+      category_id: matchedCat?.id ?? db.commercial_items[idx].category_id,
+    };
+    this.write(db);
+    return db.commercial_items[idx];
+  }
+
+  async deleteCommercialItem(id) {
+    const db = this.read();
+    db.commercial_items = db.commercial_items.filter((i) => i.id !== Number(id));
+    this.write(db);
+    return true;
+  }
+
+  async getContact() {
+    return this.read().contact_settings;
+  }
+
+  async updateContact(payload) {
+    const db = this.read();
+    db.contact_settings = { ...db.contact_settings, ...payload, id: 1 };
+    this.write(db);
+    return db.contact_settings;
+  }
+}
+
+class PostgresStore {
+  constructor(connectionString) {
+    this.pool = new pg.Pool({ connectionString });
+  }
+
+  async init() {
+    const ddl = fs.readFileSync(SCHEMA_PATH, 'utf8');
+    await this.pool.query(ddl);
+
+    const { rows: users } = await this.pool.query('SELECT COUNT(*)::int AS count FROM users');
+    if (users[0].count === 0) {
+      await this.pool.query(
+        'INSERT INTO users (email, password_hash, name, role) VALUES ($1, $2, $3, $4)',
+        [DEFAULT_ADMIN.email, DEFAULT_ADMIN.password_hash, DEFAULT_ADMIN.name, DEFAULT_ADMIN.role],
+      );
+    }
+
+    const { rows: cats } = await this.pool.query('SELECT COUNT(*)::int AS count FROM categories');
+    if (cats[0].count === 0) {
+      for (const c of SEED_CATEGORIES) {
+        await this.pool.query(
+          'INSERT INTO categories (name, slug, sort_order) VALUES ($1, $2, $3)',
+          [c.name, c.slug, c.sort_order],
+        );
+      }
+    }
+
+    const { rows: items } = await this.pool.query('SELECT COUNT(*)::int AS count FROM commercial_items');
+    if (items[0].count === 0) {
+      for (const it of SEED_COMMERCIAL_ITEMS) {
+        await this.pool.query(
+          `INSERT INTO commercial_items (category_name, header_text, title, description, image_url, sort_order)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [it.category_name, it.header_text, it.title, it.description, it.image_url, it.sort_order],
+        );
+      }
+    }
+
+    const { rows: contact } = await this.pool.query('SELECT COUNT(*)::int AS count FROM contact_settings');
+    if (contact[0].count === 0) {
+      const s = SEED_CONTACT_SETTINGS;
+      await this.pool.query(
+        `INSERT INTO contact_settings
+         (id, address, phones, emails, catalogue_name, catalogue_url, factory_hours, google_maps_embed_url, google_maps_link, instagram_handle, instagram_url, facebook_name, facebook_url)
+         VALUES (1, $1, $2::jsonb, $3::jsonb, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [
+          s.address,
+          JSON.stringify(s.phones),
+          JSON.stringify(s.emails),
+          s.catalogue_name,
+          s.catalogue_url,
+          s.factory_hours,
+          s.google_maps_embed_url,
+          s.google_maps_link,
+          s.instagram_handle,
+          s.instagram_url,
+          s.facebook_name,
+          s.facebook_url,
+        ],
+      );
+    }
+
+    return 'postgresql';
+  }
+
+  async findUserByEmail(email) {
+    const { rows } = await this.pool.query('SELECT * FROM users WHERE LOWER(email) = LOWER($1)', [email]);
+    return rows[0] || null;
+  }
+
+  async getCategories() {
+    const { rows } = await this.pool.query('SELECT * FROM categories ORDER BY sort_order ASC, id ASC');
+    return rows;
+  }
+
+  async createCategory({ name, sort_order = 0 }) {
+    const { rows } = await this.pool.query(
+      'INSERT INTO categories (name, slug, sort_order) VALUES ($1, $2, $3) RETURNING *',
+      [name, slugify(name), sort_order],
+    );
+    return rows[0];
+  }
+
+  async updateCategory(id, { name, sort_order }) {
+    const { rows: prev } = await this.pool.query('SELECT * FROM categories WHERE id = $1', [id]);
+    if (!prev[0]) return null;
+    const { rows } = await this.pool.query(
+      'UPDATE categories SET name = $1, slug = $2, sort_order = COALESCE($3, sort_order) WHERE id = $4 RETURNING *',
+      [name, slugify(name), sort_order ?? null, id],
+    );
+    await this.pool.query('UPDATE commercial_items SET category_name = $1 WHERE category_name = $2', [
+      name,
+      prev[0].name,
+    ]);
+    return rows[0];
+  }
+
+  async reorderCategories(orderedIds) {
+    for (let i = 0; i < orderedIds.length; i += 1) {
+      await this.pool.query('UPDATE categories SET sort_order = $1 WHERE id = $2', [i, orderedIds[i]]);
+    }
+    return this.getCategories();
+  }
+
+  async deleteCategory(id) {
+    await this.pool.query('DELETE FROM categories WHERE id = $1', [id]);
+    return true;
+  }
+
+  async getCommercialItems() {
+    const { rows } = await this.pool.query('SELECT * FROM commercial_items ORDER BY sort_order ASC, id ASC');
+    return rows;
+  }
+
+  async createCommercialItem(p) {
+    const { rows } = await this.pool.query(
+      `INSERT INTO commercial_items (category_id, category_name, header_text, title, description, image_url, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, COALESCE($7, 0)) RETURNING *`,
+      [p.category_id ?? null, p.category_name, p.header_text, p.title, p.description, p.image_url, p.sort_order ?? 0],
+    );
+    return rows[0];
+  }
+
+  async updateCommercialItem(id, p) {
+    const { rows } = await this.pool.query(
+      `UPDATE commercial_items
+       SET category_name = $1, header_text = $2, title = $3, description = $4, image_url = $5, updated_at = NOW()
+       WHERE id = $6 RETURNING *`,
+      [p.category_name, p.header_text, p.title, p.description, p.image_url, id],
+    );
+    return rows[0] || null;
+  }
+
+  async deleteCommercialItem(id) {
+    await this.pool.query('DELETE FROM commercial_items WHERE id = $1', [id]);
+    return true;
+  }
+
+  async getContact() {
+    const { rows } = await this.pool.query('SELECT * FROM contact_settings WHERE id = 1');
+    return rows[0];
+  }
+
+  async updateContact(p) {
+    const { rows } = await this.pool.query(
+      `UPDATE contact_settings
+       SET address = $1, phones = $2::jsonb, emails = $3::jsonb,
+           catalogue_name = $4, catalogue_url = $5, factory_hours = $6,
+           google_maps_embed_url = $7, google_maps_link = $8,
+           instagram_handle = $9, instagram_url = $10, facebook_name = $11, facebook_url = $12,
+           updated_at = NOW()
+       WHERE id = 1 RETURNING *`,
+      [
+        p.address,
+        JSON.stringify(p.phones),
+        JSON.stringify(p.emails),
+        p.catalogue_name,
+        p.catalogue_url,
+        p.factory_hours,
+        p.google_maps_embed_url,
+        p.google_maps_link || '',
+        p.instagram_handle || 'shrikannanindustries',
+        p.instagram_url || '',
+        p.facebook_name || 'Sk Furn',
+        p.facebook_url || '',
+      ],
+    );
+    return rows[0];
+  }
+}
+
+export function createStore() {
+  if (process.env.DATABASE_URL) {
+    return new PostgresStore(process.env.DATABASE_URL);
+  }
+  return new JsonStore();
+}

@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Phone, Mail, Globe, CheckCircle2, Send, Clock } from 'lucide-react';
+import { MapPin, Phone, Mail, Globe, CheckCircle2, Send, Clock, Instagram, Facebook } from 'lucide-react';
 import { useContactViewModel } from '../../viewmodels/useContactViewModel';
 import { PageShell, Reveal, EASE_EDITORIAL } from '../components/MotionPrimitives';
 
@@ -119,6 +119,44 @@ export default function ContactView() {
                       className="mt-1 inline-block text-[#14769B] hover:underline"
                     >
                       {brand.websiteLabel}
+                    </a>
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-3.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7F2E8] text-[#14769B]">
+                    <Instagram className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C564E]">
+                      Instagram
+                    </p>
+                    <a
+                      href={brand.instagram}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-block text-[#14769B] hover:underline"
+                    >
+                      shrikannanindustries
+                    </a>
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-3.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7F2E8] text-[#14769B]">
+                    <Facebook className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5C564E]">
+                      Facebook
+                    </p>
+                    <a
+                      href={brand.facebook}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-block text-[#14769B] hover:underline"
+                    >
+                      Sk Furn
                     </a>
                   </div>
                 </li>

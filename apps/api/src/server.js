@@ -1,0 +1,178 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import cors from 'cors';
+import multer from 'multer';
+import {
+  loginSchema,
+  categorySchema,
+  commercialItemSchema,
+  contactSettingsSchema,
+} from '@kannan/database';
+import { createStore, verifyPassword } from './db.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const UPLOADS_DIR = path.resolve(__dirname, '../uploads');
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+
+const PORT = Number(process.env.PORT || 4000);
+const SESSION_SECRET = process.env.SESSION_SECRET || 'kannan-dev-session-secret-change-in-prod';
+
+function signToken(payload) {
+  const body = Buffer.from(
+    JSON.stringify({ ...payload, exp: Date.now() + 1000 * 60 * 60 * 24 * 7 }),
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
+function verifyToken(token) {
+  if (!token || !token.includes('.')) return null;
+  const [body, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(body).digest('base64url');
+  if (sig !== expected) return null;
+  const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+  if (!parsed.exp || parsed.exp < Date.now()) return null;
+  return parsed;
+}
+
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname) || '.jpg';
+    cb(null, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`);
+  },
+});
+const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
+
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: '5mb' }));
+app.use('/uploads', express.static(UPLOADS_DIR));
+
+const store = createStore();
+
+function requireAdmin(req, res, next) {
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
+  const session = verifyToken(token);
+  if (!session || session.role !== 'admin') {
+    return res.status(401).json({ error: 'Unauthorized: admin access required' });
+  }
+  req.user = session;
+  return next();
+}
+
+// Health
+app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+
+// Auth routes
+app.post('/api/auth/login', async (req, res) => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid credentials' });
+  }
+  const user = await store.findUserByEmail(parsed.data.email);
+  if (!user || !verifyPassword(parsed.data.password, user.password_hash)) {
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
+  const token = signToken({ id: user.id, email: user.email, name: user.name, role: user.role });
+  return res.json({
+    token,
+    user: { id: user.id, email: user.email, name: user.name, role: user.role },
+  });
+});
+
+app.get('/api/auth/me', requireAdmin, (req, res) => {
+  return res.json({ user: req.user });
+});
+
+app.post('/api/auth/logout', (_req, res) => {
+  return res.json({ ok: true });
+});
+
+// Categories CRUD
+app.get('/api/categories', async (_req, res) => {
+  const categories = await store.getCategories();
+  res.json(categories);
+});
+
+app.post('/api/categories', requireAdmin, async (req, res) => {
+  const parsed = categorySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const created = await store.createCategory(parsed.data);
+  res.status(201).json(created);
+});
+
+app.put('/api/categories/reorder', requireAdmin, async (req, res) => {
+  const { orderedIds } = req.body || {};
+  if (!Array.isArray(orderedIds)) return res.status(400).json({ error: 'orderedIds array required' });
+  const updated = await store.reorderCategories(orderedIds);
+  res.json(updated);
+});
+
+app.put('/api/categories/:id', requireAdmin, async (req, res) => {
+  const parsed = categorySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const updated = await store.updateCategory(req.params.id, parsed.data);
+  if (!updated) return res.status(404).json({ error: 'Category not found' });
+  res.json(updated);
+});
+
+app.delete('/api/categories/:id', requireAdmin, async (req, res) => {
+  await store.deleteCategory(req.params.id);
+  res.json({ ok: true });
+});
+
+// Commercial Items CRUD
+app.get('/api/commercial-items', async (_req, res) => {
+  const items = await store.getCommercialItems();
+  res.json(items);
+});
+
+app.post('/api/commercial-items', requireAdmin, async (req, res) => {
+  const parsed = commercialItemSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const created = await store.createCommercialItem(parsed.data);
+  res.status(201).json(created);
+});
+
+app.put('/api/commercial-items/:id', requireAdmin, async (req, res) => {
+  const parsed = commercialItemSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const updated = await store.updateCommercialItem(req.params.id, parsed.data);
+  if (!updated) return res.status(404).json({ error: 'Item not found' });
+  res.json(updated);
+});
+
+app.delete('/api/commercial-items/:id', requireAdmin, async (req, res) => {
+  await store.deleteCommercialItem(req.params.id);
+  res.json({ ok: true });
+});
+
+// Contact Settings CRUD
+app.get('/api/contact', async (_req, res) => {
+  const contact = await store.getContact();
+  res.json(contact);
+});
+
+app.put('/api/contact', requireAdmin, async (req, res) => {
+  const parsed = contactSettingsSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const updated = await store.updateContact(parsed.data);
+  res.json(updated);
+});
+
+// Image Upload
+app.post('/api/upload', requireAdmin, upload.single('image'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No image file provided' });
+  return res.status(201).json({ url: `/uploads/${req.file.filename}` });
+});
+
+store.init().then((mode) => {
+  app.listen(PORT, () => {
+    console.log(`@kannan/api running on http://localhost:${PORT} (storage: ${mode})`);
+  });
+});

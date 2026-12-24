@@ -1,24 +1,16 @@
 {
-  "name": "kannan-furniture",
+  "name": "kannan-furniture-monorepo",
   "private": true,
-  "version": "1.0.0",
-  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "framer-motion": "^12.0.0",
-    "lucide-react": "^0.468.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^7.1.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.0.0",
-    "@vitejs/plugin-react": "^4.3.4",
-    "tailwindcss": "^4.0.0",
-    "vite": "^6.0.7"
+    "build": "npm run build --workspace=@kannan/web && npm run build --workspace=@kannan/admin",
+    "dev:api": "npm run dev --workspace=@kannan/api",
+    "dev:web": "npm run dev --workspace=@kannan/web",
+    "dev:admin": "npm run dev --workspace=@kannan/admin",
+    "preview:web": "npm run preview --workspace=@kannan/web",
+    "preview:admin": "npm run preview --workspace=@kannan/admin"
   }
 }
