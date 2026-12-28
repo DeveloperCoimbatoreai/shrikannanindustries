@@ -1,9 +1,21 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { apiClient, resolveImageUrl } from '@kannan/database';
 import { HOME_INTERIOR_GALLERY } from '../models/catalogueModel';
 
+const DEFAULT_CATEGORIES = [
+  'All',
+  'Modular Kitchens',
+  'Wardrobes',
+  'Pooja Room',
+  'TV & Entertainment Units',
+  'Wooden Beds & Cots',
+  'Turnkey Interiors',
+];
+
 export function useHomeInteriorsViewModel() {
-  const [gallery, setGallery] = useState(HOME_INTERIOR_GALLERY);
+  const [allGallery, setAllGallery] = useState(HOME_INTERIOR_GALLERY);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
+  const [activeCategory, setActiveCategory] = useState('All');
   const [lightboxItem, setLightboxItem] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -12,21 +24,33 @@ export function useHomeInteriorsViewModel() {
 
   useEffect(() => {
     let active = true;
-    apiClient
-      .getHomeInteriors()
-      .then((items) => {
-        if (!active || !Array.isArray(items)) return;
-        setGallery(
-          items
-            .filter((it) => it.is_active !== false)
-            .map((it) => ({
-              id: String(it.id),
-              title: it.title || '',
-              category: it.category || '',
-              image: resolveImageUrl(it.image_url),
-              span: it.span || 'md:col-span-1',
-            })),
-        );
+    Promise.all([
+      apiClient.getHomeInteriors(),
+      apiClient.getHomeInteriorCategories(),
+    ])
+      .then(([items, cats]) => {
+        if (!active) return;
+        if (Array.isArray(cats) && cats.length) {
+          setCategories(['All', ...cats.map((c) => c.name)]);
+        }
+        if (Array.isArray(items)) {
+          setAllGallery(
+            items
+              .filter((it) => it.is_active !== false)
+              .map((it) => ({
+                id: String(it.id),
+                title: it.title || '',
+                description: it.description || '',
+                category: it.category || '',
+                headerText: it.header_text || '',
+                showCategoryText: Boolean(it.show_category_text),
+                showHeaderText: Boolean(it.show_header_text),
+                image: resolveImageUrl(it.image_url),
+                imagePlacement: it.image_placement || 'cover',
+                span: it.span || 'md:col-span-1',
+              })),
+          );
+        }
       })
       .catch(() => {
         // Fallback silently to local seed gallery when API is offline
@@ -35,6 +59,11 @@ export function useHomeInteriorsViewModel() {
       active = false;
     };
   }, []);
+
+  const gallery = useMemo(() => {
+    if (activeCategory === 'All') return allGallery;
+    return allGallery.filter((it) => it.category === activeCategory);
+  }, [allGallery, activeCategory]);
 
   const openLightbox = (item) => {
     setLightboxItem(item);
@@ -81,6 +110,9 @@ export function useHomeInteriorsViewModel() {
   const onPointerUp = () => setIsDragging(false);
 
   return {
+    categories,
+    activeCategory,
+    setActiveCategory,
     gallery,
     lightboxItem,
     openLightbox,

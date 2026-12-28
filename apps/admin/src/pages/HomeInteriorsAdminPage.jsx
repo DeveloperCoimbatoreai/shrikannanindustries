@@ -7,22 +7,46 @@ import {
   ArrowDown,
   Upload,
   X,
+  Check,
 } from 'lucide-react';
 import { apiClient, resolveImageUrl } from '@kannan/database';
 
+const PLACEMENT_OPTIONS = [
+  { value: 'cover', label: 'Cover' },
+  { value: 'contain', label: 'Contain' },
+  { value: 'top', label: 'Top' },
+  { value: 'center', label: 'Center' },
+  { value: 'bottom', label: 'Bottom' },
+];
+
+export function getPlacementClass(placement) {
+  switch (placement) {
+    case 'contain':
+      return 'object-contain';
+    case 'top':
+      return 'object-cover object-top';
+    case 'center':
+      return 'object-cover object-center';
+    case 'bottom':
+      return 'object-cover object-bottom';
+    case 'cover':
+    default:
+      return 'object-cover';
+  }
+}
+
 const EMPTY_GALLERY = {
   category: '',
+  header_text: '',
+  show_category_text: false,
+  show_header_text: false,
   title: '',
+  description: '',
   image_url: '',
+  image_placement: 'cover',
   span: 'md:col-span-1',
   is_active: true,
 };
-
-const SPAN_OPTIONS = [
-  { value: 'md:col-span-1', label: 'Standard (1 Col)' },
-  { value: 'md:col-span-2', label: 'Wide (2 Cols)' },
-  { value: 'md:col-span-2 md:row-span-2', label: 'Featured (2x2)' },
-];
 
 function ToggleSwitch({ checked, onChange, label }) {
   return (
@@ -48,20 +72,30 @@ function ToggleSwitch({ checked, onChange, label }) {
 }
 
 export default function HomeInteriorsAdminPage() {
+  const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [newCatName, setNewCatName] = useState('');
+  const [editingCatId, setEditingCatId] = useState(null);
+  const [editingCatName, setEditingCatName] = useState('');
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_GALLERY);
   const [uploading, setUploading] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
 
-  const loadItems = async () => {
-    const data = await apiClient.getHomeInteriors();
-    setItems(data);
+  const loadAll = async () => {
+    const [cats, gallery] = await Promise.all([
+      apiClient.getHomeInteriorCategories(),
+      apiClient.getHomeInteriors(),
+    ]);
+    setCategories(cats || []);
+    setItems(gallery || []);
   };
 
   useEffect(() => {
-    loadItems();
+    loadAll();
   }, []);
 
   const flash = (msg) => {
@@ -69,9 +103,59 @@ export default function HomeInteriorsAdminPage() {
     setTimeout(() => setStatusMsg(''), 3000);
   };
 
+  // Category CRUD
+  const handleAddCategory = async (e) => {
+    e.preventDefault();
+    const trimmed = newCatName.trim();
+    if (!trimmed) return;
+    await apiClient.createHomeInteriorCategory({
+      name: trimmed,
+      sort_order: categories.length,
+    });
+    setNewCatName('');
+    await loadAll();
+    flash(`Category "${trimmed}" added`);
+  };
+
+  const handleRenameCategory = async (cat) => {
+    const trimmed = editingCatName.trim();
+    if (!trimmed) return;
+    await apiClient.updateHomeInteriorCategory(cat.id, { name: trimmed });
+    if (activeCategory === cat.name) setActiveCategory(trimmed);
+    setEditingCatId(null);
+    await loadAll();
+    flash('Category renamed');
+  };
+
+  const handleMoveCategory = async (index, dir) => {
+    const target = index + dir;
+    if (target < 0 || target >= categories.length) return;
+    const copy = [...categories];
+    const [moved] = copy.splice(index, 1);
+    copy.splice(target, 0, moved);
+    setCategories(copy);
+    await apiClient.reorderHomeInteriorCategories(copy.map((c) => c.id));
+    flash('Category order saved');
+  };
+
+  const handleDeleteCategory = async (cat) => {
+    if (!window.confirm(`Delete category "${cat.name}"?`)) return;
+    await apiClient.deleteHomeInteriorCategory(cat.id);
+    if (activeCategory === cat.name) setActiveCategory('All');
+    await loadAll();
+    flash('Category deleted');
+  };
+
+  // Gallery Item CRUD
   const openCreate = () => {
     setEditingId(null);
-    setForm(EMPTY_GALLERY);
+    setForm({
+      ...EMPTY_GALLERY,
+      category:
+        activeCategory !== 'All'
+          ? activeCategory
+          : categories[0]?.name || '',
+    });
     setModalOpen(true);
   };
 
@@ -79,8 +163,13 @@ export default function HomeInteriorsAdminPage() {
     setEditingId(item.id);
     setForm({
       category: item.category || '',
+      header_text: item.header_text || '',
+      show_category_text: Boolean(item.show_category_text),
+      show_header_text: Boolean(item.show_header_text),
       title: item.title || '',
+      description: item.description || '',
       image_url: item.image_url || '',
+      image_placement: item.image_placement || 'cover',
       span: item.span || 'md:col-span-1',
       is_active: item.is_active !== false,
     });
@@ -110,13 +199,13 @@ export default function HomeInteriorsAdminPage() {
       flash('Gallery item added');
     }
     setModalOpen(false);
-    await loadItems();
+    await loadAll();
   };
 
   const handleDelete = async (item) => {
     if (!window.confirm(`Delete "${item.title || 'this gallery item'}"?`)) return;
     await apiClient.deleteHomeInterior(item.id);
-    await loadItems();
+    await loadAll();
     flash('Gallery item deleted');
   };
 
@@ -131,18 +220,10 @@ export default function HomeInteriorsAdminPage() {
     flash('Gallery order saved');
   };
 
-  const handleToggleActive = async (item) => {
-    const nextActive = item.is_active === false;
-    await apiClient.updateHomeInterior(item.id, {
-      category: item.category || '',
-      title: item.title || '',
-      image_url: item.image_url || '',
-      span: item.span || 'md:col-span-1',
-      is_active: nextActive,
-    });
-    await loadItems();
-    flash(nextActive ? 'Item set to Active' : 'Item hidden from user site');
-  };
+  const filteredItems =
+    activeCategory === 'All'
+      ? items
+      : items.filter((it) => it.category === activeCategory);
 
   const inputClass =
     'w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--brand-primary)]';
@@ -155,7 +236,7 @@ export default function HomeInteriorsAdminPage() {
             K Associates Interior
           </p>
           <h1 className="mt-1 font-serif text-4xl font-medium text-[var(--brand-primary)]">
-            Home Interiors Gallery ({items.length})
+            Home Interiors Gallery ({filteredItems.length})
           </h1>
         </div>
         <div className="flex items-center gap-3">
@@ -170,85 +251,235 @@ export default function HomeInteriorsAdminPage() {
             className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
           >
             <Plus className="h-4 w-4" />
-            Add Gallery Item
+            Add Product
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item, idx) => (
-          <div
-            key={item.id}
-            className={`flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-opacity ${
-              item.is_active === false ? 'opacity-60' : ''
+      {/* Categories Management */}
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-serif text-xl font-medium text-[var(--brand-primary)]">
+            Categories ({categories.length})
+          </h2>
+          <form onSubmit={handleAddCategory} className="flex w-full sm:w-auto gap-2">
+            <input
+              value={newCatName}
+              onChange={(e) => setNewCatName(e.target.value)}
+              placeholder="New category (e.g., Pooja Room)"
+              className="flex-1 sm:w-64 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2 text-sm outline-none focus:border-[var(--brand-primary)]"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add Category
+            </button>
+          </form>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {categories.map((cat, idx) => (
+            <div
+              key={cat.id}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs"
+            >
+              {editingCatId === cat.id ? (
+                <>
+                  <input
+                    value={editingCatName}
+                    onChange={(e) => setEditingCatName(e.target.value)}
+                    className="w-36 rounded border border-[var(--brand-primary)] bg-transparent px-1.5 py-0.5 text-xs outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleRenameCategory(cat)}
+                    className="rounded-lg p-1 text-[var(--brand-primary)] hover:bg-[var(--bg-surface)]"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingCatId(null)}
+                    className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface)]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold text-[var(--text-primary)]">{cat.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleMoveCategory(idx, -1)}
+                    disabled={idx === 0}
+                    className="rounded-lg p-1 text-[var(--text-muted)] hover:text-[var(--brand-primary)] disabled:opacity-30"
+                    title="Move left"
+                  >
+                    <ArrowUp className="h-3 w-3 -rotate-90" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMoveCategory(idx, 1)}
+                    disabled={idx === categories.length - 1}
+                    className="rounded-lg p-1 text-[var(--text-muted)] hover:text-[var(--brand-primary)] disabled:opacity-30"
+                    title="Move right"
+                  >
+                    <ArrowDown className="h-3 w-3 -rotate-90" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingCatId(cat.id);
+                      setEditingCatName(cat.name);
+                    }}
+                    className="rounded-lg p-1 text-[var(--text-muted)] hover:text-[var(--brand-primary)]"
+                    title="Rename"
+                  >
+                    <Pencil className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCategory(cat)}
+                    className="rounded-lg p-1 text-[var(--accent-crimson)] hover:bg-[var(--accent-crimson)] hover:text-white"
+                    title="Delete"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Filter Bar */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
+        {['All', ...categories.map((c) => c.name)].map((catName) => (
+          <button
+            key={catName}
+            type="button"
+            onClick={() => setActiveCategory(catName)}
+            className={`rounded-lg px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+              activeCategory === catName
+                ? 'bg-[var(--brand-primary)] text-[#F7F2E8]'
+                : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[var(--bg-primary)]">
-              {item.image_url ? (
-                <img
-                  src={resolveImageUrl(item.image_url)}
-                  alt={item.title || 'Interior'}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-xs text-[var(--text-muted)]">
-                  No Image
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-1 flex-col px-1 pt-3.5 pb-1">
-              {item.category && (
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
-                  {item.category}
-                </p>
-              )}
-              <h3 className="mt-1 font-serif text-xl font-medium text-[var(--text-primary)]">
-                {item.title || 'Untitled Space'}
-              </h3>
-
-              <div className="mt-4 flex items-center justify-end gap-1.5 border-t border-[var(--border-subtle)] pt-3">
-                <button
-                  type="button"
-                  onClick={() => handleMove(idx, -1)}
-                  disabled={idx === 0}
-                  className="rounded-lg border border-[var(--border-subtle)] p-1.5 disabled:opacity-30 hover:border-[var(--brand-primary)]"
-                  title="Move up"
-                >
-                  <ArrowUp className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleMove(idx, 1)}
-                  disabled={idx === items.length - 1}
-                  className="rounded-lg border border-[var(--border-subtle)] p-1.5 disabled:opacity-30 hover:border-[var(--brand-primary)]"
-                  title="Move down"
-                >
-                  <ArrowDown className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(item)}
-                  className="rounded-lg bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
-                  title="Edit"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(item)}
-                  className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--accent-crimson)] hover:bg-[var(--accent-crimson)] hover:text-white"
-                  title="Delete"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
+            {catName}
+          </button>
         ))}
       </div>
 
-      {/* Add / Edit Modal */}
+      {/* Gallery Grid */}
+      {filteredItems.length === 0 ? (
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center">
+          <p className="text-sm text-[var(--text-muted)]">
+            No items in <span className="font-semibold">{activeCategory}</span> yet.
+          </p>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#F7F2E8]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add First Product
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredItems.map((item) => {
+            const globalIdx = items.findIndex((i) => i.id === item.id);
+            return (
+              <div
+                key={item.id}
+                className={`flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-opacity ${
+                  item.is_active === false ? 'opacity-60' : ''
+                }`}
+              >
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[var(--bg-primary)]">
+                  {item.image_url ? (
+                    <img
+                      src={resolveImageUrl(item.image_url)}
+                      alt={item.title || 'Interior'}
+                      className={`h-full w-full ${getPlacementClass(item.image_placement)}`}
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs text-[var(--text-muted)]">
+                      No Image
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-1 flex-col px-1 pt-3.5 pb-1">
+                  <div className="flex items-center justify-between gap-2">
+                    {item.category ? (
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+                        {item.category}
+                      </p>
+                    ) : (
+                      <span />
+                    )}
+                    {item.header_text && (
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                        {item.header_text}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-1 font-serif text-xl font-medium text-[var(--text-primary)]">
+                    {item.title || 'Untitled Space'}
+                  </h3>
+                  {item.description && (
+                    <p className="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">
+                      {item.description}
+                    </p>
+                  )}
+
+                  <div className="mt-4 flex items-center justify-end gap-1.5 border-t border-[var(--border-subtle)] pt-3">
+                    <button
+                      type="button"
+                      onClick={() => handleMove(globalIdx, -1)}
+                      disabled={globalIdx <= 0}
+                      className="rounded-lg border border-[var(--border-subtle)] p-1.5 disabled:opacity-30 hover:border-[var(--brand-primary)]"
+                      title="Move up"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleMove(globalIdx, 1)}
+                      disabled={globalIdx >= items.length - 1}
+                      className="rounded-lg border border-[var(--border-subtle)] p-1.5 disabled:opacity-30 hover:border-[var(--brand-primary)]"
+                      title="Move down"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(item)}
+                      className="rounded-lg bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
+                      title="Edit"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item)}
+                      className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--accent-crimson)] hover:bg-[var(--accent-crimson)] hover:text-white"
+                      title="Delete"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add / Edit Product Modal — Identical to Commercial Product Modal */}
       {modalOpen && (
         <div
           onClick={() => setModalOpen(false)}
@@ -260,7 +491,7 @@ export default function HomeInteriorsAdminPage() {
           >
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-2xl font-medium">
-                {editingId ? 'Edit Gallery Item' : 'Add Gallery Item'}
+                {editingId ? 'Edit Product' : 'Add New Product'}
               </h3>
               <button
                 type="button"
@@ -272,51 +503,94 @@ export default function HomeInteriorsAdminPage() {
             </div>
 
             <form onSubmit={handleSave} noValidate className="mt-5 space-y-4">
+              {/* Category + Image Header Text with independent visibility toggles */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                    Category
-                  </label>
-                  <input
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                      Category
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-medium text-[var(--text-muted)]">
+                        {form.show_category_text ? 'Visible' : 'Hidden'}
+                      </span>
+                      <ToggleSwitch
+                        checked={form.show_category_text}
+                        onChange={(val) => setForm((p) => ({ ...p, show_category_text: val }))}
+                        label="Show Category Text on User Site"
+                      />
+                    </div>
+                  </div>
+                  <select
                     value={form.category}
                     onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-                    placeholder="e.g., Modular Kitchens"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                    Grid Size
-                  </label>
-                  <select
-                    value={form.span}
-                    onChange={(e) => setForm((p) => ({ ...p, span: e.target.value }))}
                     className={inputClass}
                   >
-                    {SPAN_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
+                    <option value="">None</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.name}>
+                        {cat.name}
                       </option>
                     ))}
                   </select>
                 </div>
+
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                      Image Header Text
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-medium text-[var(--text-muted)]">
+                        {form.show_header_text ? 'Visible' : 'Hidden'}
+                      </span>
+                      <ToggleSwitch
+                        checked={form.show_header_text}
+                        onChange={(val) => setForm((p) => ({ ...p, show_header_text: val }))}
+                        label="Show Image Header Text on User Site"
+                      />
+                    </div>
+                  </div>
+                  <input
+                    value={form.header_text}
+                    onChange={(e) => setForm((p) => ({ ...p, header_text: e.target.value }))}
+                    placeholder="e.g., SKI-014"
+                    className={inputClass}
+                  />
+                </div>
               </div>
 
+              {/* Image Title */}
               <div>
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  Title
+                  Image Title
                 </label>
                 <input
                   value={form.title}
                   onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-                  placeholder="e.g., Warm Teak Modular Kitchen"
+                  placeholder="e.g., Teak Wood Pooja Unit"
                   className={inputClass}
                 />
               </div>
 
+              {/* Image Description */}
               <div>
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  Image (Upload or URL)
+                  Image Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+                  placeholder="Short description of the product..."
+                  className={inputClass}
+                />
+              </div>
+
+              {/* Product Image Upload / URL */}
+              <div>
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  Product Image (Upload or URL)
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold hover:border-[var(--brand-primary)]">
@@ -336,42 +610,55 @@ export default function HomeInteriorsAdminPage() {
                     className={`flex-1 min-w-[200px] ${inputClass}`}
                   />
                 </div>
+              </div>
+
+              {/* Image Placement */}
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  Image Placement
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {PLACEMENT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setForm((p) => ({ ...p, image_placement: opt.value }))}
+                      className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        form.image_placement === opt.value
+                          ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[#F7F2E8]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--brand-primary)]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
                 {form.image_url && (
-                  <img
-                    src={resolveImageUrl(form.image_url)}
-                    alt="Preview"
-                    className="mt-3 h-44 w-full rounded-lg object-cover"
-                  />
+                  <div className="mt-3 h-48 w-full overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                    <img
+                      src={resolveImageUrl(form.image_url)}
+                      alt="Preview"
+                      className={`h-full w-full ${getPlacementClass(form.image_placement)}`}
+                    />
+                  </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <div className="flex items-center gap-2.5">
-                  <ToggleSwitch
-                    checked={form.is_active}
-                    onChange={(val) => setForm((p) => ({ ...p, is_active: val }))}
-                    label="Visible on User Site"
-                  />
-                  <span className="text-xs font-semibold text-[var(--text-muted)]">
-                    {form.is_active ? 'Active (Visible on Site)' : 'Hidden from Site'}
-                  </span>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setModalOpen(false)}
-                    className="rounded-lg border border-[var(--border-subtle)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em]"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="rounded-lg bg-[var(--brand-primary)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
-                  >
-                    {editingId ? 'Save Changes' : 'Add Item'}
-                  </button>
-                </div>
+              {/* Actions */}
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="rounded-lg border border-[var(--border-subtle)] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[var(--brand-primary)] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[var(--brand-deep)]"
+                >
+                  {editingId ? 'Save Changes' : 'Create Product'}
+                </button>
               </div>
             </form>
           </div>

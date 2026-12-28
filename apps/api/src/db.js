@@ -13,6 +13,7 @@ import {
   SEED_PILLARS,
   SEED_FOOTER_SETTINGS,
   SEED_ABOUT_SETTINGS,
+  SEED_HOME_INTERIOR_CATEGORIES,
 } from '@kannan/database';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -58,6 +59,7 @@ class JsonStore {
         categories: [...SEED_CATEGORIES],
         commercial_items: SEED_COMMERCIAL_ITEMS.map((i) => ({ ...i, is_active: true })),
         home_interiors: [...SEED_HOME_INTERIORS],
+        home_interior_categories: [...SEED_HOME_INTERIOR_CATEGORIES],
         hero_slides: [...SEED_HERO_SLIDES],
         why_choose_us_section: { ...SEED_WHY_CHOOSE_US },
         pillars: [...SEED_PILLARS],
@@ -74,6 +76,10 @@ class JsonStore {
     let dirty = false;
     if (!Array.isArray(db.home_interiors)) {
       db.home_interiors = [...SEED_HOME_INTERIORS];
+      dirty = true;
+    }
+    if (!Array.isArray(db.home_interior_categories)) {
+      db.home_interior_categories = [...SEED_HOME_INTERIOR_CATEGORIES];
       dirty = true;
     }
     if (!Array.isArray(db.hero_slides)) {
@@ -410,6 +416,68 @@ class JsonStore {
     db.about_settings = { ...db.about_settings, ...payload };
     this.write(db);
     return db.about_settings;
+  }
+
+  // Home Interior Categories
+  async getHomeInteriorCategories() {
+    return [...(this.read().home_interior_categories || [])].sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id,
+    );
+  }
+
+  async createHomeInteriorCategory({ name, sort_order }) {
+    const db = this.read();
+    const list = db.home_interior_categories || [];
+    const nextId = list.reduce((m, c) => Math.max(m, Number(c.id) || 0), 0) + 1;
+    const created = {
+      id: nextId,
+      name,
+      slug: slugify(name),
+      sort_order: sort_order ?? list.length,
+    };
+    db.home_interior_categories = [...list, created];
+    this.write(db);
+    return created;
+  }
+
+  async updateHomeInteriorCategory(id, { name, sort_order }) {
+    const db = this.read();
+    const list = db.home_interior_categories || [];
+    const idx = list.findIndex((c) => String(c.id) === String(id));
+    if (idx === -1) return null;
+    const oldName = list[idx].name;
+    list[idx] = {
+      ...list[idx],
+      name: name ?? list[idx].name,
+      slug: name ? slugify(name) : list[idx].slug,
+      sort_order: sort_order ?? list[idx].sort_order,
+    };
+    if (name && oldName !== name) {
+      db.home_interiors = (db.home_interiors || []).map((it) =>
+        it.category === oldName ? { ...it, category: name } : it,
+      );
+    }
+    this.write(db);
+    return list[idx];
+  }
+
+  async reorderHomeInteriorCategories(orderedIds) {
+    const db = this.read();
+    const map = new Map(orderedIds.map((id, i) => [String(id), i]));
+    db.home_interior_categories = (db.home_interior_categories || []).map((c) => ({
+      ...c,
+      sort_order: map.has(String(c.id)) ? map.get(String(c.id)) : c.sort_order,
+    }));
+    this.write(db);
+    return this.getHomeInteriorCategories();
+  }
+
+  async deleteHomeInteriorCategory(id) {
+    const db = this.read();
+    db.home_interior_categories = (db.home_interior_categories || []).filter(
+      (c) => String(c.id) !== String(id),
+    );
+    this.write(db);
   }
 }
 

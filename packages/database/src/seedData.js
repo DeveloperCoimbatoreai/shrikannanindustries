@@ -388,3 +388,12 @@ export const SEED_ABOUT_SETTINGS = {
     },
   ],
 };
+
+export const SEED_HOME_INTERIOR_CATEGORIES = [
+  { id: 1, name: 'Modular Kitchens', slug: 'modular-kitchens', sort_order: 0 },
+  { id: 2, name: 'Wardrobes', slug: 'wardrobes', sort_order: 1 },
+  { id: 3, name: 'Pooja Room', slug: 'pooja-room', sort_order: 2 },
+  { id: 4, name: 'TV & Entertainment Units', slug: 'tv-entertainment-units', sort_order: 3 },
+  { id: 5, name: 'Wooden Beds & Cots', slug: 'wooden-beds-cots', sort_order: 4 },
+  { id: 6, name: 'Turnkey Interiors', slug: 'turnkey-interiors', sort_order: 5 },
+];

@@ -292,6 +292,36 @@ app.put('/api/about', requireAdmin, async (req, res) => {
   res.json(await store.updateAbout(parsed.data));
 });
 
+// Home Interior Categories
+app.get('/api/home-interior-categories', async (_req, res) => {
+  res.json(await store.getHomeInteriorCategories());
+});
+
+app.post('/api/home-interior-categories', requireAdmin, async (req, res) => {
+  const parsed = categorySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  res.status(201).json(await store.createHomeInteriorCategory(parsed.data));
+});
+
+app.put('/api/home-interior-categories/reorder', requireAdmin, async (req, res) => {
+  const { orderedIds } = req.body || {};
+  if (!Array.isArray(orderedIds)) return res.status(400).json({ error: 'orderedIds array required' });
+  res.json(await store.reorderHomeInteriorCategories(orderedIds));
+});
+
+app.put('/api/home-interior-categories/:id', requireAdmin, async (req, res) => {
+  const parsed = categorySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message });
+  const updated = await store.updateHomeInteriorCategory(req.params.id, parsed.data);
+  if (!updated) return res.status(404).json({ error: 'Category not found' });
+  res.json(updated);
+});
+
+app.delete('/api/home-interior-categories/:id', requireAdmin, async (req, res) => {
+  await store.deleteHomeInteriorCategory(req.params.id);
+  res.json({ ok: true });
+});
+
 // Image Upload
 app.post('/api/upload', requireAdmin, upload.single('image'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No image file provided' });

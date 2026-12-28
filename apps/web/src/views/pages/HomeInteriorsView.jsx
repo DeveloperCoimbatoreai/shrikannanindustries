@@ -4,8 +4,27 @@ import { X, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { useHomeInteriorsViewModel } from '../../viewmodels/useHomeInteriorsViewModel';
 import { PageShell, Reveal, EASE_EDITORIAL } from '../components/MotionPrimitives';
 
+function getPlacementClass(placement) {
+  switch (placement) {
+    case 'contain':
+      return 'object-contain';
+    case 'top':
+      return 'object-cover object-top';
+    case 'center':
+      return 'object-cover object-center';
+    case 'bottom':
+      return 'object-cover object-bottom';
+    case 'cover':
+    default:
+      return 'object-cover';
+  }
+}
+
 export default function HomeInteriorsView() {
   const {
+    categories,
+    activeCategory,
+    setActiveCategory,
     gallery,
     lightboxItem,
     openLightbox,
@@ -24,7 +43,7 @@ export default function HomeInteriorsView() {
   return (
     <PageShell>
       <section className="rj-container pt-14 pb-20 md:pt-20 md:pb-28">
-        <Reveal className="mb-12">
+        <Reveal className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
             Completed Spaces
           </p>
@@ -33,6 +52,43 @@ export default function HomeInteriorsView() {
           </h1>
         </Reveal>
 
+        {/* Category Filter Tabs */}
+        <div className="mb-10 flex flex-wrap items-center gap-2 border-b border-[#2C2A27]/12 pb-4">
+          {categories.map((cat) => {
+            const isActive = activeCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-colors ${
+                  isActive
+                    ? 'bg-[#14769B] text-[#F7F2E8]'
+                    : 'text-[#5C564E] hover:bg-[#EFE8DA] hover:text-[#2C2A27]'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        {gallery.length === 0 ? (
+          <div className="rounded-2xl border border-[#2C2A27]/10 bg-[#EFE8DA] p-12 text-center">
+            <p className="font-serif text-2xl text-[#0E4F69]">
+              New {activeCategory} designs coming soon
+            </p>
+            <p className="mt-2 text-sm text-[#5C564E]">
+              We custom-build {activeCategory.toLowerCase()} to your exact room dimensions and finish selection.
+            </p>
+            <Link
+              to={`/contact?category=Home%20Interiors&design=${encodeURIComponent(activeCategory)}`}
+              className="mt-5 inline-flex rounded-lg bg-[#14769B] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[#0E4F69]"
+            >
+              Enquire for {activeCategory}
+            </Link>
+          </div>
+        ) : (
         <div className="grid grid-cols-2 gap-3.5 sm:gap-6 md:grid-cols-3">
           {gallery.map((item, idx) => (
             <Reveal key={item.id} delay={(idx % 3) * 0.06} className={item.span}>
@@ -46,21 +102,42 @@ export default function HomeInteriorsView() {
                   alt={item.title}
                   loading="lazy"
                   decoding="async"
-                  className="catalogue-img h-full w-full object-cover"
+                  className={`catalogue-img h-full w-full ${getPlacementClass(item.imagePlacement)}`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#2C2A27]/80 via-transparent to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
                 <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F7F2E8]/80">
-                    {item.category}
-                  </p>
-                  <p className="mt-1 font-serif text-lg text-[#F7F2E8] sm:text-xl">
-                    {item.title}
-                  </p>
+                  {(item.showCategoryText || item.showHeaderText) && (
+                    <div className="flex items-center justify-between gap-2">
+                      {item.showCategoryText && item.category ? (
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F7F2E8]/80">
+                          {item.category}
+                        </p>
+                      ) : (
+                        <span />
+                      )}
+                      {item.showHeaderText && item.headerText && (
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F7F2E8]/80">
+                          {item.headerText}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {item.title && (
+                    <p className="mt-1 font-serif text-lg text-[#F7F2E8] sm:text-xl">
+                      {item.title}
+                    </p>
+                  )}
+                  {item.description && (
+                    <p className="mt-1 line-clamp-2 text-xs text-[#F7F2E8]/80">
+                      {item.description}
+                    </p>
+                  )}
                 </div>
               </button>
             </Reveal>
           ))}
         </div>
+        )}
       </section>
 
       {/* Zoomable Lightbox Modal — Matches Commercial Modal Style */}
