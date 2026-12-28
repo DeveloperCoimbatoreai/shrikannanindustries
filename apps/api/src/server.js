@@ -323,7 +323,7 @@ app.delete('/api/home-interior-categories/:id', requireAdmin, async (req, res) =
   res.json({ ok: true });
 });
 
-// Enquiry Email Delivery
+// Enquiry Email Delivery (Resend API primary, SMTP fallback)
 const ENQUIRY_TO =
   process.env.ENQUIRY_TO || 'shrikannanindustries@gmail.com, info@shrikannanindustries.com';
 
@@ -333,6 +333,72 @@ app.post('/api/enquiries', async (req, res) => {
     return res.status(400).json({ error: 'Name and phone/email are required.' });
   }
 
+  const subject = `New Custom Enquiry: ${category || 'General'} — ${name}`;
+  const textBody = [
+    `New Website Enquiry — Shri Kannan Industries`,
+    ``,
+    `Name: ${name}`,
+    `Phone / Email: ${contact}`,
+    `Category: ${category || 'Not specified'}`,
+    `Preferred Material / Colour: ${materialNotes || 'Not specified'}`,
+    `Project Details / Dimensions:`,
+    `${message || 'None'}`,
+  ].join('\n');
+
+  const htmlBody = `
+    <div style="font-family:sans-serif;max-width:600px;color:#2C2A27;">
+      <h2 style="color:#14769B;margin-bottom:4px;">New Custom Enquiry</h2>
+      <p style="color:#5C564E;margin-top:0;">Shri Kannan Industries &amp; K Associates Interior</p>
+      <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+        <tr><td style="padding:8px 0;font-weight:600;width:180px;">Name</td><td style="padding:8px 0;">${String(name)}</td></tr>
+        <tr><td style="padding:8px 0;font-weight:600;">Phone / Email</td><td style="padding:8px 0;">${String(contact)}</td></tr>
+        <tr><td style="padding:8px 0;font-weight:600;">Category</td><td style="padding:8px 0;">${String(category || 'Not specified')}</td></tr>
+        <tr><td style="padding:8px 0;font-weight:600;">Material / Colour</td><td style="padding:8px 0;">${String(materialNotes || 'Not specified')}</td></tr>
+        <tr><td style="padding:8px 0;font-weight:600;vertical-align:top;">Project Details</td><td style="padding:8px 0;white-space:pre-line;">${String(message || 'None')}</td></tr>
+      </table>
+    </div>
+  `;
+
+  const recipients = ENQUIRY_TO.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  // 1. Primary: Resend API
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const from =
+        process.env.RESEND_FROM || 'Shri Kannan Industries <onboarding@resend.dev>';
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: recipients,
+          subject,
+          text: textBody,
+          html: htmlBody,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        console.error('[enquiry] Resend error:', response.status, data);
+        return res
+          .status(500)
+          .json({ error: data.message || 'Unable to send enquiry email right now.' });
+      }
+      return res.status(200).json({ ok: true, emailed: true, provider: 'resend', id: data.id });
+    } catch (err) {
+      console.error('[enquiry] Resend request failed:', err);
+      return res
+        .status(500)
+        .json({ error: 'Unable to send enquiry email right now. Please call us directly.' });
+    }
+  }
+
+  // 2. Fallback: SMTP (Nodemailer)
   const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
   const smtpPort = Number(process.env.SMTP_PORT || 465);
   const smtpUser = process.env.SMTP_USER;
@@ -340,7 +406,7 @@ app.post('/api/enquiries', async (req, res) => {
   const smtpFrom = process.env.SMTP_FROM || smtpUser || 'info@shrikannanindustries.com';
 
   if (!smtpUser || !smtpPass) {
-    console.warn('[enquiry] SMTP_USER / SMTP_PASS not set; logged enquiry without emailing:', {
+    console.warn('[enquiry] Neither RESEND_API_KEY nor SMTP configured; logged enquiry:', {
       name,
       contact,
       category,
@@ -361,33 +427,12 @@ app.post('/api/enquiries', async (req, res) => {
     await transporter.sendMail({
       from: `"Shri Kannan Industries Website" <${smtpFrom}>`,
       to: ENQUIRY_TO,
-      subject: `New Custom Enquiry: ${category || 'General'} — ${name}`,
-      text: [
-        `New Website Enquiry — Shri Kannan Industries`,
-        ``,
-        `Name: ${name}`,
-        `Phone / Email: ${contact}`,
-        `Category: ${category || 'Not specified'}`,
-        `Preferred Material / Colour: ${materialNotes || 'Not specified'}`,
-        `Project Details / Dimensions:`,
-        `${message || 'None'}`,
-      ].join('\n'),
-      html: `
-        <div style="font-family:sans-serif;max-width:600px;color:#2C2A27;">
-          <h2 style="color:#14769B;margin-bottom:4px;">New Custom Enquiry</h2>
-          <p style="color:#5C564E;margin-top:0;">Shri Kannan Industries &amp; K Associates Interior</p>
-          <table style="width:100%;border-collapse:collapse;margin-top:16px;">
-            <tr><td style="padding:8px 0;font-weight:600;width:180px;">Name</td><td style="padding:8px 0;">${String(name)}</td></tr>
-            <tr><td style="padding:8px 0;font-weight:600;">Phone / Email</td><td style="padding:8px 0;">${String(contact)}</td></tr>
-            <tr><td style="padding:8px 0;font-weight:600;">Category</td><td style="padding:8px 0;">${String(category || 'Not specified')}</td></tr>
-            <tr><td style="padding:8px 0;font-weight:600;">Material / Colour</td><td style="padding:8px 0;">${String(materialNotes || 'Not specified')}</td></tr>
-            <tr><td style="padding:8px 0;font-weight:600;vertical-align:top;">Project Details</td><td style="padding:8px 0;white-space:pre-line;">${String(message || 'None')}</td></tr>
-          </table>
-        </div>
-      `,
+      subject,
+      text: textBody,
+      html: htmlBody,
     });
 
-    return res.status(200).json({ ok: true, emailed: true });
+    return res.status(200).json({ ok: true, emailed: true, provider: 'smtp' });
   } catch (err) {
     console.error('[enquiry] Failed to send email:', err);
     return res.status(500).json({ error: 'Unable to send enquiry email right now. Please call us directly.' });
