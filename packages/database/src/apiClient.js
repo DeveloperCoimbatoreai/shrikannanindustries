@@ -147,6 +147,10 @@ export const apiClient = {
   updateAbout: (payload) =>
     request('/api/about', { method: 'PUT', body: JSON.stringify(payload) }),
 
+  // Contact Enquiry Email
+  submitEnquiry: (payload) =>
+    request('/api/enquiries', { method: 'POST', body: JSON.stringify(payload) }),
+
   // Upload
   uploadImage: async (file) => {
     const fd = new FormData();

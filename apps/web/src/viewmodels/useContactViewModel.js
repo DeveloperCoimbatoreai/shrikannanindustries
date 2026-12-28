@@ -22,6 +22,8 @@ export function useContactViewModel() {
     facebookName: 'Sk Furn',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [form, setForm] = useState(INITIAL_FORM);
 
   useEffect(() => {
@@ -71,13 +73,23 @@ export function useContactViewModel() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setError('');
+    try {
+      await apiClient.submitEnquiry(form);
+      setSubmitted(true);
+    } catch (err) {
+      setError(err?.message || 'Could not submit enquiry. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetForm = () => {
     setSubmitted(false);
+    setError('');
     setForm(INITIAL_FORM);
   };
 
@@ -86,6 +98,8 @@ export function useContactViewModel() {
     categories: CONTACT_CATEGORIES,
     form,
     submitted,
+    submitting,
+    error,
     handleChange,
     handleSubmit,
     resetForm,

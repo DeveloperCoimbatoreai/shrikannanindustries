@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
+import nodemailer from 'nodemailer';
 import {
   loginSchema,
   categorySchema,
@@ -320,6 +321,77 @@ app.put('/api/home-interior-categories/:id', requireAdmin, async (req, res) => {
 app.delete('/api/home-interior-categories/:id', requireAdmin, async (req, res) => {
   await store.deleteHomeInteriorCategory(req.params.id);
   res.json({ ok: true });
+});
+
+// Enquiry Email Delivery
+const ENQUIRY_TO =
+  process.env.ENQUIRY_TO || 'shrikannanindustries@gmail.com, info@shrikannanindustries.com';
+
+app.post('/api/enquiries', async (req, res) => {
+  const { name = '', contact = '', category = '', materialNotes = '', message = '' } = req.body || {};
+  if (!String(name).trim() || !String(contact).trim()) {
+    return res.status(400).json({ error: 'Name and phone/email are required.' });
+  }
+
+  const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const smtpPort = Number(process.env.SMTP_PORT || 465);
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+  const smtpFrom = process.env.SMTP_FROM || smtpUser || 'info@shrikannanindustries.com';
+
+  if (!smtpUser || !smtpPass) {
+    console.warn('[enquiry] SMTP_USER / SMTP_PASS not set; logged enquiry without emailing:', {
+      name,
+      contact,
+      category,
+      materialNotes,
+      message,
+    });
+    return res.status(200).json({ ok: true, emailed: false });
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: { user: smtpUser, pass: smtpPass },
+    });
+
+    await transporter.sendMail({
+      from: `"Shri Kannan Industries Website" <${smtpFrom}>`,
+      to: ENQUIRY_TO,
+      subject: `New Custom Enquiry: ${category || 'General'} — ${name}`,
+      text: [
+        `New Website Enquiry — Shri Kannan Industries`,
+        ``,
+        `Name: ${name}`,
+        `Phone / Email: ${contact}`,
+        `Category: ${category || 'Not specified'}`,
+        `Preferred Material / Colour: ${materialNotes || 'Not specified'}`,
+        `Project Details / Dimensions:`,
+        `${message || 'None'}`,
+      ].join('\n'),
+      html: `
+        <div style="font-family:sans-serif;max-width:600px;color:#2C2A27;">
+          <h2 style="color:#14769B;margin-bottom:4px;">New Custom Enquiry</h2>
+          <p style="color:#5C564E;margin-top:0;">Shri Kannan Industries &amp; K Associates Interior</p>
+          <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+            <tr><td style="padding:8px 0;font-weight:600;width:180px;">Name</td><td style="padding:8px 0;">${String(name)}</td></tr>
+            <tr><td style="padding:8px 0;font-weight:600;">Phone / Email</td><td style="padding:8px 0;">${String(contact)}</td></tr>
+            <tr><td style="padding:8px 0;font-weight:600;">Category</td><td style="padding:8px 0;">${String(category || 'Not specified')}</td></tr>
+            <tr><td style="padding:8px 0;font-weight:600;">Material / Colour</td><td style="padding:8px 0;">${String(materialNotes || 'Not specified')}</td></tr>
+            <tr><td style="padding:8px 0;font-weight:600;vertical-align:top;">Project Details</td><td style="padding:8px 0;white-space:pre-line;">${String(message || 'None')}</td></tr>
+          </table>
+        </div>
+      `,
+    });
+
+    return res.status(200).json({ ok: true, emailed: true });
+  } catch (err) {
+    console.error('[enquiry] Failed to send email:', err);
+    return res.status(500).json({ error: 'Unable to send enquiry email right now. Please call us directly.' });
+  }
 });
 
 // Image Upload

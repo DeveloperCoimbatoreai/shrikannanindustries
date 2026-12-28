@@ -9,6 +9,8 @@ export default function ContactView() {
     categories,
     form,
     submitted,
+    submitting,
+    error,
     handleChange,
     handleSubmit,
     resetForm,
@@ -334,11 +336,18 @@ export default function ContactView() {
                     />
                   </div>
 
+                  {error && (
+                    <p className="rounded-xl border border-[#D93829]/30 bg-[#D93829]/10 px-4 py-2.5 text-xs font-medium text-[#D93829]">
+                      {error}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#14769B] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#F7F2E8] transition-all duration-300 hover:bg-[#0E4F69] hover:shadow-lg active:scale-[0.99] sm:w-auto"
+                    disabled={submitting}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#14769B] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#F7F2E8] transition-all duration-300 hover:bg-[#0E4F69] hover:shadow-lg active:scale-[0.99] disabled:opacity-60 sm:w-auto"
                   >
-                    Submit Enquiry
+                    {submitting ? 'Sending...' : 'Submit Enquiry'}
                     <Send className="h-3.5 w-3.5" />
                   </button>
                 </motion.form>
