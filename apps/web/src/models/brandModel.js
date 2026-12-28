@@ -8,9 +8,9 @@ export const BRAND_MODEL = {
   address:
     '18/2, Bharathi Nagar, 4th Cross Extension, F.C.I. Road, Ganapathy, Coimbatore – 641006',
   phones: ['+91 97506 96000', '+91 97506 98000', '+91 97506 26000'],
-  emails: ['shrikannanindustries@gmail.com', 'info@kannanfurniture.com'],
-  website: 'https://www.kannanfurniture.com',
-  websiteLabel: 'www.kannanfurniture.com',
+  emails: ['shrikannanindustries@gmail.com', 'info@shrikannanindustries.com'],
+  website: 'https://shrikannanindustries.com',
+  websiteLabel: 'www.shrikannanindustries.com',
   instagram: 'https://www.instagram.com/shrikannanindustries/?hl=en',
   facebook: 'https://www.facebook.com/profile.php?id=61555847833347',
   hours: 'Monday – Saturday: 9:30 AM – 7:00 PM',

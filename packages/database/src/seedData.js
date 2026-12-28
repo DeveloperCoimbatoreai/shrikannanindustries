@@ -27,9 +27,9 @@ export const SEED_CONTACT_SETTINGS = {
   address:
     '18/2, Bharathi Nagar, 4th Cross Extension, F.C.I. Road, Ganapathy, Coimbatore – 641006',
   phones: ['+91 97506 96000', '+91 97506 98000', '+91 97506 26000'],
-  emails: ['shrikannanindustries@gmail.com', 'info@kannanfurniture.com'],
-  catalogue_name: 'www.kannanfurniture.com',
-  catalogue_url: 'https://www.kannanfurniture.com',
+  emails: ['shrikannanindustries@gmail.com', 'info@shrikannanindustries.com'],
+  catalogue_name: 'www.shrikannanindustries.com',
+  catalogue_url: 'https://shrikannanindustries.com',
   factory_hours: 'Monday – Saturday: 9:30 AM – 7:00 PM',
   google_maps_embed_url: 'https://www.google.com/maps?q=Ganapathy,+Coimbatore+641006&output=embed',
   google_maps_link: 'https://maps.google.com/?q=Ganapathy,+Coimbatore+641006',
@@ -213,10 +213,10 @@ export const SEED_FOOTER_SETTINGS = {
   ],
   emails: [
     { id: 1, address: 'shrikannanindustries@gmail.com', is_active: true },
-    { id: 2, address: 'info@kannanfurniture.com', is_active: true },
+    { id: 2, address: 'info@shrikannanindustries.com', is_active: true },
   ],
-  website_url: 'https://www.kannanfurniture.com',
-  website_label: 'www.kannanfurniture.com',
+  website_url: 'https://shrikannanindustries.com',
+  website_label: 'www.shrikannanindustries.com',
   copyright_text: '© 2026 Shri Kannan Industries & K Associates Interior. All rights reserved.',
   bottom_quote: 'Right Price for Right Quality.',
 };
