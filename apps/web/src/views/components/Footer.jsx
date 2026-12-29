@@ -150,11 +150,24 @@ export default function Footer() {
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#2C2A27]/10 pt-6 text-xs text-[#5C564E] sm:flex-row sm:items-center">
           <p>{footer.copyright_text}</p>
-          {footer.bottom_quote && (
-            <p className="font-serif text-sm italic text-[#0E4F69]">
-              “{footer.bottom_quote}”
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:ml-auto sm:justify-end">
+            {footer.bottom_quote && (
+              <p className="font-serif text-sm italic text-[#0E4F69]">
+                “{footer.bottom_quote}”
+              </p>
+            )}
+            <p className="text-xs text-[#5C564E]">
+              Developed by :{' '}
+              <a
+                href="https://coimbatore.ai/"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[#14769B] transition-colors hover:text-[#0E4F69] hover:underline"
+              >
+                coimbatore.ai
+              </a>
             </p>
-          )}
+          </div>
         </div>
       </div>
     </footer>
