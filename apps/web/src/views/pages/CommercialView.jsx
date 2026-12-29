@@ -231,11 +231,11 @@ export default function CommercialView() {
         </div>
       </section>
 
-      {/* Product Grid */}
+      {/* Product Grid — Full-Bleed Gallery Style matching Home Interiors */}
       <section className="rj-container pb-24">
         <motion.div
           layout
-          className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-3 lg:gap-7"
+          className="grid grid-cols-2 gap-3.5 sm:gap-6 md:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
             {filteredItems.map((item) => (
@@ -246,13 +246,12 @@ export default function CommercialView() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.42, ease: EASE_EDITORIAL }}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 sm:p-3 transition-shadow duration-300 hover:shadow-[0_18px_45px_rgba(0,0,0,0.12)]"
               >
                 <button
                   type="button"
                   onClick={() => openViewer(item)}
-                  className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[var(--bg-primary)] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
-                  aria-label={`View ${item.title} full screen`}
+                  aria-label={`View ${item.title || 'Product'} full screen`}
+                  className="group relative block h-full min-h-[175px] w-full overflow-hidden rounded-xl bg-[#EFE8DA] text-left shadow-[0_10px_30px_rgba(44,42,39,0.04)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14769B] sm:min-h-[260px] sm:rounded-2xl"
                 >
                   <img
                     src={item.image}
@@ -262,45 +261,37 @@ export default function CommercialView() {
                     style={getPlacementStyle(item.imagePlacement)}
                     className="catalogue-img h-full w-full"
                   />
-                  <span className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-lg bg-black/65 text-[#F7F2E8] opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
-                    <Maximize2 className="h-3.5 w-3.5" />
-                  </span>
-                </button>
-
-                <div className="flex flex-1 flex-col px-1.5 pt-3.5 pb-1.5 sm:px-2 sm:pt-4 sm:pb-2">
-                  {((item.showCategoryText && item.category) ||
-                    (item.showHeaderText && item.tag)) && (
-                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px]">
-                      {item.showCategoryText && item.category && (
-                        <span className="text-[var(--brand-primary)]">{item.category}</span>
-                      )}
-                      {item.showHeaderText && item.tag && (
-                        <span className="ml-auto text-[var(--text-muted)]">{item.tag}</span>
-                      )}
-                    </div>
-                  )}
-                  {item.title && (
-                    <h2 className="font-serif text-lg font-medium text-[var(--text-primary)] sm:text-2xl">
-                      {item.title}
-                    </h2>
-                  )}
-                  {item.description && (
-                    <p className="mt-1.5 flex-1 text-xs leading-relaxed text-[var(--text-muted)] sm:mt-2 sm:text-sm">
-                      {item.description}
-                    </p>
-                  )}
-                  <div className="mt-4 border-t border-[var(--border-subtle)] pt-3 sm:mt-5 sm:pt-4">
-                    <Link
-                      to={`/contact?category=${encodeURIComponent(
-                        item.category || '',
-                      )}&design=${encodeURIComponent(item.title || '')}`}
-                      className="inline-flex w-full items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--brand-primary)] transition-colors duration-300 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[#F7F2E8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] sm:px-4 sm:py-2.5 sm:text-xs sm:tracking-[0.12em]"
-                    >
-                      Enquire
-                      <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    </Link>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#2C2A27]/80 via-transparent to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
+                    {((item.showCategoryText && item.category) ||
+                      (item.showHeaderText && item.tag)) && (
+                      <div className="flex items-center justify-between gap-2">
+                        {item.showCategoryText && item.category ? (
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F7F2E8]/85">
+                            {item.category}
+                          </p>
+                        ) : (
+                          <span />
+                        )}
+                        {item.showHeaderText && item.tag && (
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F7F2E8]/85">
+                            {item.tag}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    {item.title && (
+                      <h2 className="mt-1 font-serif text-lg text-[#F7F2E8] sm:text-xl">
+                        {item.title}
+                      </h2>
+                    )}
+                    {item.description && (
+                      <p className="mt-1 line-clamp-2 text-xs text-[#F7F2E8]/80">
+                        {item.description}
+                      </p>
+                    )}
                   </div>
-                </div>
+                </button>
               </motion.article>
             ))}
           </AnimatePresence>

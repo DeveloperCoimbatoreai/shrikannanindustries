@@ -323,6 +323,31 @@ app.delete('/api/home-interior-categories/:id', requireAdmin, async (req, res) =
   res.json({ ok: true });
 });
 
+// Customer Feedbacks
+app.get('/api/feedback', async (_req, res) => {
+  res.json(await store.getFeedbacks());
+});
+
+app.post('/api/feedback', async (req, res) => {
+  const { name = '', phone = '', rating = 5, message = '' } = req.body || {};
+  if (!String(name).trim() || !String(message).trim()) {
+    return res.status(400).json({ error: 'Name and feedback message are required.' });
+  }
+  const created = await store.createFeedback({ name, phone, rating, message });
+  res.status(201).json(created);
+});
+
+app.put('/api/feedback/reorder', requireAdmin, async (req, res) => {
+  const { orderedIds } = req.body || {};
+  if (!Array.isArray(orderedIds)) return res.status(400).json({ error: 'orderedIds array required' });
+  res.json(await store.reorderFeedbacks(orderedIds));
+});
+
+app.delete('/api/feedback/:id', requireAdmin, async (req, res) => {
+  await store.deleteFeedback(req.params.id);
+  res.json({ ok: true });
+});
+
 // Enquiry Email Delivery (Resend API primary, SMTP fallback)
 const ENQUIRY_TO =
   process.env.ENQUIRY_TO || 'shrikannanindustries@gmail.com, info@shrikannanindustries.com';

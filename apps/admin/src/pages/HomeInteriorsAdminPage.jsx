@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
   Plus,
   Pencil,
@@ -8,6 +8,7 @@ import {
   Upload,
   X,
   Check,
+  Star,
 } from 'lucide-react';
 import { apiClient, resolveImageUrl } from '@kannan/database';
 
@@ -71,9 +72,44 @@ function ToggleSwitch({ checked, onChange, label }) {
   );
 }
 
+function FeedbackMessage({ text }) {
+  const [expanded, setExpanded] = useState(false);
+  const [isClamped, setIsClamped] = useState(false);
+  const pRef = useRef(null);
+
+  useEffect(() => {
+    const el = pRef.current;
+    if (!el || expanded) return;
+    setIsClamped(el.scrollHeight > el.clientHeight + 2);
+  }, [text, expanded]);
+
+  return (
+    <div>
+      <p
+        ref={pRef}
+        className={`break-words [overflow-wrap:anywhere] text-sm leading-relaxed text-[var(--text-primary)] ${
+          expanded ? '' : 'line-clamp-2'
+        }`}
+      >
+        “{text}”
+      </p>
+      {(isClamped || expanded) && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="mt-1 text-xs font-semibold text-[var(--brand-primary)] hover:underline"
+        >
+          {expanded ? 'Show less' : '...more'}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function HomeInteriorsAdminPage() {
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
+  const [feedbacks, setFeedbacks] = useState([]);
   const [activeCategory, setActiveCategory] = useState('All');
   const [newCatName, setNewCatName] = useState('');
   const [editingCatId, setEditingCatId] = useState(null);
@@ -86,12 +122,14 @@ export default function HomeInteriorsAdminPage() {
   const [statusMsg, setStatusMsg] = useState('');
 
   const loadAll = async () => {
-    const [cats, gallery] = await Promise.all([
+    const [cats, gallery, fb] = await Promise.all([
       apiClient.getHomeInteriorCategories(),
       apiClient.getHomeInteriors(),
+      apiClient.getFeedbacks(),
     ]);
     setCategories(cats || []);
     setItems(gallery || []);
+    setFeedbacks(fb || []);
   };
 
   useEffect(() => {
@@ -218,6 +256,24 @@ export default function HomeInteriorsAdminPage() {
     setItems(copy);
     await apiClient.reorderHomeInteriors(copy.map((i) => i.id));
     flash('Gallery order saved');
+  };
+
+  const handleMoveFeedback = async (index, dir) => {
+    const target = index + dir;
+    if (target < 0 || target >= feedbacks.length) return;
+    const copy = [...feedbacks];
+    const [moved] = copy.splice(index, 1);
+    copy.splice(target, 0, moved);
+    setFeedbacks(copy);
+    await apiClient.reorderFeedbacks(copy.map((f) => f.id));
+    flash('Feedback order saved');
+  };
+
+  const handleDeleteFeedback = async (fb) => {
+    if (!window.confirm(`Delete feedback from "${fb.name || 'this customer'}"?`)) return;
+    await apiClient.deleteFeedback(fb.id);
+    await loadAll();
+    flash('Feedback deleted');
   };
 
   const filteredItems =
@@ -478,6 +534,85 @@ export default function HomeInteriorsAdminPage() {
           })}
         </div>
       )}
+
+      {/* Customer Feedback Section (Arrange & Delete only — no Add / Edit) */}
+      <section className="space-y-4 border-t border-[var(--border-subtle)] pt-8">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-crimson)]">
+            Customer Voices
+          </p>
+          <h2 className="mt-1 font-serif text-3xl font-medium text-[var(--brand-primary)]">
+            Customer Feedback ({feedbacks.length})
+          </h2>
+        </div>
+
+        {feedbacks.length === 0 ? (
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
+            <p className="text-sm text-[var(--text-muted)]">No customer feedback submitted yet.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {feedbacks.map((fb, idx) => (
+              <div
+                key={fb.id}
+                className="flex flex-col justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star
+                        key={s}
+                        className={`h-4 w-4 ${
+                          s <= (fb.rating || 5)
+                            ? 'fill-[var(--accent-crimson)] text-[var(--accent-crimson)]'
+                            : 'text-[var(--text-muted)]/30'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <FeedbackMessage text={fb.message} />
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
+                    <span className="font-serif text-base font-medium text-[var(--brand-primary)]">
+                      {fb.name}
+                    </span>
+                    {fb.phone && <span>• {fb.phone}</span>}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
+                  <button
+                    type="button"
+                    onClick={() => handleMoveFeedback(idx, -1)}
+                    disabled={idx === 0}
+                    className="rounded-lg border border-[var(--border-subtle)] p-2 disabled:opacity-30 hover:border-[var(--brand-primary)]"
+                    title="Move up"
+                  >
+                    <ArrowUp className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMoveFeedback(idx, 1)}
+                    disabled={idx === feedbacks.length - 1}
+                    className="rounded-lg border border-[var(--border-subtle)] p-2 disabled:opacity-30 hover:border-[var(--brand-primary)]"
+                    title="Move down"
+                  >
+                    <ArrowDown className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteFeedback(fb)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--accent-crimson)] hover:bg-[var(--accent-crimson)] hover:text-white"
+                    title="Delete feedback"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Add / Edit Product Modal — Identical to Commercial Product Modal */}
       {modalOpen && (

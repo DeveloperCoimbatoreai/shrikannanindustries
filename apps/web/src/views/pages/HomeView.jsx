@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -11,7 +12,10 @@ import {
   Sparkles,
   CheckCircle2,
   Hammer,
+  Star,
+  X,
 } from 'lucide-react';
+import { apiClient } from '@kannan/database';
 import { useHomeViewModel } from '../../viewmodels/useHomeViewModel';
 import { PageShell, Reveal, EASE_EDITORIAL } from '../components/MotionPrimitives';
 
@@ -25,6 +29,37 @@ const ICON_MAP = {
   check: CheckCircle2,
   hammer: Hammer,
 };
+
+function FeedbackMessage({ text, onOpenModal }) {
+  const [isClamped, setIsClamped] = useState(false);
+  const pRef = useRef(null);
+
+  useEffect(() => {
+    const el = pRef.current;
+    if (!el) return;
+    setIsClamped(el.scrollHeight > el.clientHeight + 2);
+  }, [text]);
+
+  return (
+    <div className="mt-4 min-w-0">
+      <p
+        ref={pRef}
+        className="line-clamp-2 break-words [overflow-wrap:anywhere] text-sm leading-relaxed text-[#2C2A27]"
+      >
+        “{text}”
+      </p>
+      {isClamped && (
+        <button
+          type="button"
+          onClick={onOpenModal}
+          className="mt-1.5 text-xs font-semibold text-[#14769B] hover:underline"
+        >
+          ...more
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function HomeView() {
   const {
@@ -41,6 +76,50 @@ export default function HomeView() {
     collections,
     pillars,
   } = useHomeViewModel();
+
+  const [feedbacks, setFeedbacks] = useState([]);
+  const [selectedFeedback, setSelectedFeedback] = useState(null);
+  const feedbackTrackRef = useRef(null);
+  const feedbackPausedRef = useRef(false);
+
+  useEffect(() => {
+    const track = feedbackTrackRef.current;
+    if (!track || feedbacks.length <= 1) return undefined;
+    let rafId;
+    const step = () => {
+      if (!feedbackPausedRef.current) {
+        track.scrollLeft += 0.7;
+        const half = track.scrollWidth / 2;
+        if (half > 0 && track.scrollLeft >= half) {
+          track.scrollLeft -= half;
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [feedbacks.length]);
+
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .getFeedbacks()
+      .then((rows) => {
+        if (active && Array.isArray(rows)) setFeedbacks(rows);
+      })
+      .catch(() => {});
+
+    const onAdded = (e) => {
+      if (e?.detail) {
+        setFeedbacks((prev) => [e.detail, ...prev]);
+      }
+    };
+    window.addEventListener('kannan:feedback-added', onAdded);
+    return () => {
+      active = false;
+      window.removeEventListener('kannan:feedback-added', onAdded);
+    };
+  }, []);
 
   const titleLines = (currentSlide.title || 'Creating\nStyle & Comfort.').split('\n');
 
@@ -341,6 +420,136 @@ export default function HomeView() {
           </div>
         </Reveal>
       </section>
+
+      {/* Thank You for Your Feedback — Right Above Footer */}
+      {feedbacks.length > 0 && (
+        <section className="overflow-hidden border-t border-[#2C2A27]/10 bg-[#EFE8DA]/60 py-20 md:py-24">
+          <div className="rj-container">
+            <Reveal className="mb-12 text-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D93829]">
+                Customer Voices
+              </p>
+              <h2 className="mt-2 font-serif text-4xl font-medium text-[#14769B] md:text-5xl">
+                Thank You for Your Feedback
+              </h2>
+            </Reveal>
+          </div>
+
+          <div
+            ref={feedbackTrackRef}
+            onMouseEnter={() => {
+              feedbackPausedRef.current = true;
+            }}
+            onMouseLeave={() => {
+              feedbackPausedRef.current = false;
+            }}
+            onTouchStart={() => {
+              feedbackPausedRef.current = true;
+            }}
+            onTouchEnd={() => {
+              feedbackPausedRef.current = false;
+            }}
+            className="flex gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-10"
+          >
+            {(feedbacks.length > 1 ? [...feedbacks, ...feedbacks] : feedbacks).map(
+              (fb, idx) => (
+                <div
+                  key={`${fb.id ?? 'fb'}-${idx}`}
+                  className="flex w-[285px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#2C2A27]/10 bg-[#F7F2E8] p-6 shadow-[0_12px_32px_rgba(44,42,39,0.05)] sm:w-[340px]"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star
+                          key={s}
+                          className={`h-4 w-4 ${
+                            s <= (fb.rating || 5)
+                              ? 'fill-[#D93829] text-[#D93829]'
+                              : 'text-[#2C2A27]/20'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <FeedbackMessage
+                      text={fb.message}
+                      onOpenModal={() => setSelectedFeedback(fb)}
+                    />
+                  </div>
+                  <p className="mt-5 truncate border-t border-[#2C2A27]/10 pt-3.5 font-serif text-lg font-medium text-[#0E4F69]">
+                    {fb.name}
+                  </p>
+                </div>
+              ),
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Full Feedback Modal — Matches Image Enquiry Card Style */}
+      <AnimatePresence>
+        {selectedFeedback && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setSelectedFeedback(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#2C2A27]/85 p-4 backdrop-blur-sm sm:p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#2C2A27]/12 bg-[#F7F2E8] p-6 shadow-2xl sm:p-8"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedFeedback(null)}
+                aria-label="Close feedback"
+                className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#EFE8DA] text-[#2C2A27] transition-colors hover:bg-[#14769B] hover:text-[#F7F2E8]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D93829]">
+                Customer Feedback
+              </p>
+
+              <div className="mt-3 flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <Star
+                    key={s}
+                    className={`h-5 w-5 ${
+                      s <= (selectedFeedback.rating || 5)
+                        ? 'fill-[#D93829] text-[#D93829]'
+                        : 'text-[#2C2A27]/20'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <p className="mt-5 break-words [overflow-wrap:anywhere] whitespace-pre-line text-base leading-relaxed text-[#2C2A27]">
+                “{selectedFeedback.message}”
+              </p>
+
+              <div className="mt-6 flex items-center justify-between border-t border-[#2C2A27]/10 pt-4">
+                <p className="break-words [overflow-wrap:anywhere] font-serif text-xl font-medium text-[#0E4F69]">
+                  {selectedFeedback.name}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedFeedback(null)}
+                  className="rounded-full bg-[#14769B] px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#F7F2E8] hover:bg-[#0E4F69]"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </PageShell>
   );
 }

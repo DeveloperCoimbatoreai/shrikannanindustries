@@ -151,6 +151,18 @@ export const apiClient = {
   submitEnquiry: (payload) =>
     request('/api/enquiries', { method: 'POST', body: JSON.stringify(payload) }),
 
+  // Customer Feedbacks
+  getFeedbacks: () => request('/api/feedback'),
+  submitFeedback: (payload) =>
+    request('/api/feedback', { method: 'POST', body: JSON.stringify(payload) }),
+  reorderFeedbacks: (orderedIds) =>
+    request('/api/feedback/reorder', {
+      method: 'PUT',
+      body: JSON.stringify({ orderedIds }),
+    }),
+  deleteFeedback: (id) =>
+    request(`/api/feedback/${id}`, { method: 'DELETE' }),
+
   // Upload
   uploadImage: async (file) => {
     const fd = new FormData();

@@ -60,6 +60,22 @@ class JsonStore {
         commercial_items: SEED_COMMERCIAL_ITEMS.map((i) => ({ ...i, is_active: true })),
         home_interiors: [...SEED_HOME_INTERIORS],
         home_interior_categories: [...SEED_HOME_INTERIOR_CATEGORIES],
+        feedbacks: [
+          {
+            id: 1,
+            name: 'Karthik Subramanian',
+            rating: 5,
+            message: 'Clean factory finish on our modular kitchen and wardrobes. Delivered right on schedule.',
+            created_at: new Date().toISOString(),
+          },
+          {
+            id: 2,
+            name: 'Meenakshi Sundaram',
+            rating: 5,
+            message: 'Sturdy office workstations and conference table built to our exact floor plan. Great value for money.',
+            created_at: new Date().toISOString(),
+          },
+        ],
         hero_slides: [...SEED_HERO_SLIDES],
         why_choose_us_section: { ...SEED_WHY_CHOOSE_US },
         pillars: [...SEED_PILLARS],
@@ -80,6 +96,25 @@ class JsonStore {
     }
     if (!Array.isArray(db.home_interior_categories)) {
       db.home_interior_categories = [...SEED_HOME_INTERIOR_CATEGORIES];
+      dirty = true;
+    }
+    if (!Array.isArray(db.feedbacks)) {
+      db.feedbacks = [
+        {
+          id: 1,
+          name: 'Karthik Subramanian',
+          rating: 5,
+          message: 'Clean factory finish on our modular kitchen and wardrobes. Delivered right on schedule.',
+          created_at: new Date().toISOString(),
+        },
+        {
+          id: 2,
+          name: 'Meenakshi Sundaram',
+          rating: 5,
+          message: 'Sturdy office workstations and conference table built to our exact floor plan. Great value for money.',
+          created_at: new Date().toISOString(),
+        },
+      ];
       dirty = true;
     }
     if (!Array.isArray(db.hero_slides)) {
@@ -477,6 +512,48 @@ class JsonStore {
     db.home_interior_categories = (db.home_interior_categories || []).filter(
       (c) => String(c.id) !== String(id),
     );
+    this.write(db);
+  }
+
+  // Customer Feedbacks
+  async getFeedbacks() {
+    return [...(this.read().feedbacks || [])].sort(
+      (a, b) => (a.sort_order ?? 9999) - (b.sort_order ?? 9999) || new Date(b.created_at || 0) - new Date(a.created_at || 0),
+    );
+  }
+
+  async createFeedback({ name, phone = '', rating = 5, message }) {
+    const db = this.read();
+    const list = db.feedbacks || [];
+    const nextId = list.reduce((m, f) => Math.max(m, Number(f.id) || 0), 0) + 1;
+    const created = {
+      id: nextId,
+      name: String(name || '').trim(),
+      phone: String(phone || '').trim(),
+      rating: Math.min(5, Math.max(1, Number(rating) || 5)),
+      message: String(message || '').trim(),
+      sort_order: 0,
+      created_at: new Date().toISOString(),
+    };
+    db.feedbacks = [created, ...list.map((f, idx) => ({ ...f, sort_order: idx + 1 }))];
+    this.write(db);
+    return created;
+  }
+
+  async reorderFeedbacks(orderedIds) {
+    const db = this.read();
+    const map = new Map(orderedIds.map((id, i) => [String(id), i]));
+    db.feedbacks = (db.feedbacks || []).map((f) => ({
+      ...f,
+      sort_order: map.has(String(f.id)) ? map.get(String(f.id)) : f.sort_order ?? 9999,
+    }));
+    this.write(db);
+    return this.getFeedbacks();
+  }
+
+  async deleteFeedback(id) {
+    const db = this.read();
+    db.feedbacks = (db.feedbacks || []).filter((f) => String(f.id) !== String(id));
     this.write(db);
   }
 }
