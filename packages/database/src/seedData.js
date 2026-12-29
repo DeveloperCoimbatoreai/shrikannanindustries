@@ -37,6 +37,7 @@ export const SEED_CONTACT_SETTINGS = {
   instagram_url: 'https://www.instagram.com/shrikannanindustries/?hl=en',
   facebook_name: 'Sk Furn',
   facebook_url: 'https://www.facebook.com/profile.php?id=61555847833347',
+  whatsapp: '+91 97506 96000',
 };
 
 export const SEED_HOME_INTERIORS = [

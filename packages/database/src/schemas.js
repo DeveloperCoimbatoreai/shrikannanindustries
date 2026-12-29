@@ -53,6 +53,7 @@ export const contactSettingsSchema = z.object({
   instagram_url: z.string().trim().optional().default(''),
   facebook_name: z.string().trim().optional().default('Sk Furn'),
   facebook_url: z.string().trim().optional().default(''),
+  whatsapp: z.string().trim().optional().default('+91 97506 96000'),
 });
 
 export const heroSlideSchema = z.object({

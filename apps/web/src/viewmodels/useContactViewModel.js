@@ -20,6 +20,7 @@ export function useContactViewModel() {
     mapLink: 'https://maps.google.com/?q=Ganapathy,+Coimbatore+641006',
     instagramHandle: 'shrikannanindustries',
     facebookName: 'Sk Furn',
+    whatsapp: '+91 97506 96000',
   });
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -46,6 +47,7 @@ export function useContactViewModel() {
           instagram: c.instagram_url || prev.instagram,
           facebookName: c.facebook_name || prev.facebookName,
           facebook: c.facebook_url || prev.facebook,
+          whatsapp: c.whatsapp || prev.whatsapp || '+91 97506 96000',
         }));
       })
       .catch(() => {
@@ -87,6 +89,21 @@ export function useContactViewModel() {
     }
   };
 
+  const handleWhatsAppEnquiry = () => {
+    const digits = String(brand.whatsapp || '+91 97506 96000').replace(/[^\d]/g, '');
+    const lines = [
+      'Hello Shri Kannan Industries,',
+      'I would like to make a custom furniture enquiry:',
+      form.name ? `Name: ${form.name}` : null,
+      form.contact ? `Phone / Email: ${form.contact}` : null,
+      form.category ? `Category: ${form.category}` : null,
+      form.materialNotes ? `Preferred Material / Colour: ${form.materialNotes}` : null,
+      form.message ? `Details: ${form.message}` : null,
+    ].filter(Boolean);
+    const url = `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   const resetForm = () => {
     setSubmitted(false);
     setError('');
@@ -102,6 +119,7 @@ export function useContactViewModel() {
     error,
     handleChange,
     handleSubmit,
+    handleWhatsAppEnquiry,
     resetForm,
   };
 }

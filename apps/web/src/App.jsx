@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import Header from './views/components/Header';
 import Footer from './views/components/Footer';
+import FeedbackWidget from './views/components/FeedbackWidget';
 import HomeView from './views/pages/HomeView';
 import AboutView from './views/pages/AboutView';
 import CommercialView from './views/pages/CommercialView';
@@ -40,6 +41,7 @@ export default function App() {
         </AnimatePresence>
       </div>
       <Footer />
+      <FeedbackWidget />
     </div>
   );
 }

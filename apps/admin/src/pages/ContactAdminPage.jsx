@@ -302,6 +302,17 @@ export default function ContactAdminPage() {
               className={inputClass(false)}
             />
           </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              WhatsApp Number
+            </label>
+            <input
+              value={form.whatsapp || '+91 97506 96000'}
+              onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+              placeholder="+91 97506 96000"
+              className={inputClass(false)}
+            />
+          </div>
         </div>
 
         {/* Factory Hours */}
