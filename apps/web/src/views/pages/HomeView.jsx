@@ -18,6 +18,7 @@ import {
 import { apiClient } from '@kannan/database';
 import { useHomeViewModel } from '../../viewmodels/useHomeViewModel';
 import { PageShell, Reveal, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import WardrobeConfigurator from '../components/WardrobeConfigurator';
 
 const ICON_MAP = {
   compass: Compass,
@@ -398,6 +399,9 @@ export default function HomeView() {
           </div>
         </div>
       </section>
+
+      {/* 3D Interactive Wardrobe Configurator — Directly Under Factory-Direct Precision */}
+      <WardrobeConfigurator />
 
       {/* Featured Quote */}
       <section className="rj-container py-24 text-center md:py-32">
