@@ -398,3 +398,46 @@ export const SEED_HOME_INTERIOR_CATEGORIES = [
   { id: 5, name: 'Wooden Beds & Cots', slug: 'wooden-beds-cots', sort_order: 4 },
   { id: 6, name: 'Turnkey Interiors', slug: 'turnkey-interiors', sort_order: 5 },
 ];
+
+export const SEED_HOME_COLLECTIONS = [
+  {
+    id: 1,
+    title: 'Office Furniture',
+    subtitle: 'Executive Desks, Reception Counters & Workstations',
+    image_url: '/images/office/6.jpg',
+    to: '/commercial?tab=Office%20Furniture',
+    span: 'md:col-span-7',
+    height: 'h-[340px] md:h-[440px]',
+    sort_order: 0,
+  },
+  {
+    id: 2,
+    title: 'Home Furniture & Interiors',
+    subtitle: 'Modular Kitchens, Wardrobes, Cots & Full Homes',
+    image_url: '/images/interior/1.jpg',
+    to: '/home-interiors',
+    span: 'md:col-span-5',
+    height: 'h-[340px] md:h-[440px]',
+    sort_order: 1,
+  },
+  {
+    id: 3,
+    title: 'School & College Furniture',
+    subtitle: 'Lab Benches, Classroom Desks & Library Shelving',
+    image_url: '/images/school/2.jpg',
+    to: '/commercial?tab=School%20%26%20College',
+    span: 'md:col-span-5',
+    height: 'h-[300px] md:h-[380px]',
+    sort_order: 2,
+  },
+  {
+    id: 4,
+    title: 'Ergonomic Chairs',
+    subtitle: 'Executive, Mesh, Visitor & Student Seating',
+    image_url: '/images/school/5.jpg',
+    to: '/commercial?tab=Chairs',
+    span: 'md:col-span-7',
+    height: 'h-[300px] md:h-[380px]',
+    sort_order: 3,
+  },
+];

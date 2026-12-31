@@ -348,6 +348,32 @@ app.delete('/api/feedback/:id', requireAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
+// Home Collections ("What We Make")
+app.get('/api/home-collections', async (_req, res) => {
+  res.json(await store.getHomeCollections());
+});
+
+app.post('/api/home-collections', requireAdmin, async (req, res) => {
+  res.status(201).json(await store.createHomeCollection(req.body || {}));
+});
+
+app.put('/api/home-collections/reorder', requireAdmin, async (req, res) => {
+  const { orderedIds } = req.body || {};
+  if (!Array.isArray(orderedIds)) return res.status(400).json({ error: 'orderedIds array required' });
+  res.json(await store.reorderHomeCollections(orderedIds));
+});
+
+app.put('/api/home-collections/:id', requireAdmin, async (req, res) => {
+  const updated = await store.updateHomeCollection(req.params.id, req.body || {});
+  if (!updated) return res.status(404).json({ error: 'Collection not found' });
+  res.json(updated);
+});
+
+app.delete('/api/home-collections/:id', requireAdmin, async (req, res) => {
+  await store.deleteHomeCollection(req.params.id);
+  res.json({ ok: true });
+});
+
 // Enquiry Email Delivery (Resend API primary, SMTP fallback)
 const ENQUIRY_TO =
   process.env.ENQUIRY_TO || 'shrikannanindustries@gmail.com, info@shrikannanindustries.com';

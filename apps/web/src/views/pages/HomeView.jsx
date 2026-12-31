@@ -401,7 +401,7 @@ export default function HomeView() {
       </section>
 
       {/* 3D Interactive Wardrobe Configurator — Directly Under Factory-Direct Precision */}
-      <WardrobeConfigurator />
+      {whySection.show_wardrobe_configurator !== false && <WardrobeConfigurator />}
 
       {/* Featured Quote */}
       <section className="rj-container py-24 text-center md:py-32">

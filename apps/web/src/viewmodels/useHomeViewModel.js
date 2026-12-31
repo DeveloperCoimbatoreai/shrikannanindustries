@@ -16,6 +16,7 @@ export function useHomeViewModel() {
   const [heroSlide, setHeroSlide] = useState(0);
   const [whySection, setWhySection] = useState(SEED_WHY_CHOOSE_US);
   const [pillars, setPillars] = useState(SEED_PILLARS);
+  const [collections, setCollections] = useState(SPACE_COLLECTIONS);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -26,8 +27,12 @@ export function useHomeViewModel() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([apiClient.getHeroSlides(), apiClient.getWhyChooseUs()])
-      .then(([slides, whyData]) => {
+    Promise.all([
+      apiClient.getHeroSlides(),
+      apiClient.getWhyChooseUs(),
+      apiClient.getHomeCollections(),
+    ])
+      .then(([slides, whyData, homeCols]) => {
         if (!active) return;
         if (Array.isArray(slides)) {
           const activeSlides = slides
@@ -50,6 +55,19 @@ export function useHomeViewModel() {
             .filter((p) => p.is_active !== false)
             .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
           setPillars(activePillars);
+        }
+        if (Array.isArray(homeCols) && homeCols.length > 0) {
+          setCollections(
+            homeCols.map((c) => ({
+              id: c.id,
+              title: c.title || '',
+              subtitle: c.subtitle || '',
+              image: resolveImageUrl(c.image_url) || '/images/office/6.jpg',
+              to: c.to || '/commercial',
+              span: c.span || 'md:col-span-6',
+              height: c.height || 'h-[320px] md:h-[400px]',
+            })),
+          );
         }
       })
       .catch(() => {
@@ -81,7 +99,7 @@ export function useHomeViewModel() {
     copy: HOME_COPY,
     whySection,
     marqueeItems: MARQUEE_ITEMS,
-    collections: SPACE_COLLECTIONS,
+    collections,
     pillars,
   };
 }

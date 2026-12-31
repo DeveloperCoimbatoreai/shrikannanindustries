@@ -18,6 +18,7 @@ import {
   Hammer,
 } from 'lucide-react';
 import { apiClient, resolveImageUrl } from '@kannan/database';
+import HomeCollectionsManager from '../components/HomeCollectionsManager';
 
 const ICON_OPTIONS = [
   { key: 'compass', label: 'Compass', Icon: Compass },
@@ -396,6 +397,41 @@ export default function WhyChooseUsAdminPage() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* What We Make — Furniture for Every Space CRUD */}
+      <HomeCollectionsManager />
+
+      {/* 3D Wardrobe Configurator Visibility Toggle */}
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--accent-crimson)]">
+              3D Interactive Section
+            </p>
+            <h2 className="mt-1 font-serif text-2xl font-medium text-[var(--brand-primary)]">
+              Try a Finish on a Wardrobe
+            </h2>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Enable or disable the 3D wardrobe configurator section on the Home page.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+              {section.show_wardrobe_configurator !== false ? 'Enabled (Visible)' : 'Disabled (Hidden)'}
+            </span>
+            <ToggleSwitch
+              checked={section.show_wardrobe_configurator !== false}
+              onChange={async (val) => {
+                const next = { ...section, show_wardrobe_configurator: val };
+                setSection(next);
+                await apiClient.updateWhyChooseUs(next);
+                flash(val ? '3D Wardrobe Configurator enabled' : '3D Wardrobe Configurator hidden');
+              }}
+              label="Toggle Try a Finish on a Wardrobe visibility"
+            />
+          </div>
         </div>
       </section>
 

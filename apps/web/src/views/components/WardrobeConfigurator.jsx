@@ -47,14 +47,6 @@ const FINISHES = [
     highlight: '#F3EDE0',
     roughness: 0.48,
   },
-  {
-    id: 'Slate',
-    label: 'Slate',
-    base: '#5C6670',
-    grain: '#464F58',
-    highlight: '#707B86',
-    roughness: 0.46,
-  },
 ];
 
 const DOOR_OPTIONS = [2, 3, 4, 5];
@@ -101,7 +93,7 @@ function createWoodTexture(finish) {
 }
 
 export default function WardrobeConfigurator() {
-  const [selectedFinish, setSelectedFinish] = useState('Slate');
+  const [selectedFinish, setSelectedFinish] = useState('Teak');
   const [doorCount, setDoorCount] = useState(4);
   const [withLoft, setWithLoft] = useState(true);
 
@@ -210,7 +202,7 @@ export default function WardrobeConfigurator() {
       textures[f.id] = createWoodTexture(f);
     });
 
-    const initialFinish = FINISHES.find((f) => f.id === 'Slate') || FINISHES[0];
+    const initialFinish = FINISHES[0];
     const doorMaterial = new THREE.MeshStandardMaterial({
       map: textures[initialFinish.id],
       roughness: initialFinish.roughness,
@@ -576,7 +568,7 @@ export default function WardrobeConfigurator() {
                 <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#5C564E]">
                   Finish
                 </p>
-                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
                   {FINISHES.map((finish) => {
                     const active = selectedFinish === finish.id;
                     return (

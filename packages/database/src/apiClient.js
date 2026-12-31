@@ -163,6 +163,20 @@ export const apiClient = {
   deleteFeedback: (id) =>
     request(`/api/feedback/${id}`, { method: 'DELETE' }),
 
+  // Home Space Collections ("What We Make")
+  getHomeCollections: () => request('/api/home-collections'),
+  createHomeCollection: (payload) =>
+    request('/api/home-collections', { method: 'POST', body: JSON.stringify(payload) }),
+  updateHomeCollection: (id, payload) =>
+    request(`/api/home-collections/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  reorderHomeCollections: (orderedIds) =>
+    request('/api/home-collections/reorder', {
+      method: 'PUT',
+      body: JSON.stringify({ orderedIds }),
+    }),
+  deleteHomeCollection: (id) =>
+    request(`/api/home-collections/${id}`, { method: 'DELETE' }),
+
   // Upload
   uploadImage: async (file) => {
     const fd = new FormData();

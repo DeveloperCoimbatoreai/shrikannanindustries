@@ -75,6 +75,7 @@ export const whyChooseUsSectionSchema = z.object({
   cta_link: z.string().trim().optional().default(''),
   background_image_url: z.string().trim().optional().default(''),
   background_alt_text: z.string().trim().optional().default(''),
+  show_wardrobe_configurator: z.boolean().optional().default(true),
 });
 
 export const pillarSchema = z.object({

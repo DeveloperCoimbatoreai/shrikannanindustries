@@ -14,6 +14,7 @@ import {
   SEED_FOOTER_SETTINGS,
   SEED_ABOUT_SETTINGS,
   SEED_HOME_INTERIOR_CATEGORIES,
+  SEED_HOME_COLLECTIONS,
 } from '@kannan/database';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -60,6 +61,7 @@ class JsonStore {
         commercial_items: SEED_COMMERCIAL_ITEMS.map((i) => ({ ...i, is_active: true })),
         home_interiors: [...SEED_HOME_INTERIORS],
         home_interior_categories: [...SEED_HOME_INTERIOR_CATEGORIES],
+        home_collections: [...SEED_HOME_COLLECTIONS],
         feedbacks: [
           {
             id: 1,
@@ -96,6 +98,10 @@ class JsonStore {
     }
     if (!Array.isArray(db.home_interior_categories)) {
       db.home_interior_categories = [...SEED_HOME_INTERIOR_CATEGORIES];
+      dirty = true;
+    }
+    if (!Array.isArray(db.home_collections)) {
+      db.home_collections = [...SEED_HOME_COLLECTIONS];
       dirty = true;
     }
     if (!Array.isArray(db.feedbacks)) {
@@ -554,6 +560,61 @@ class JsonStore {
   async deleteFeedback(id) {
     const db = this.read();
     db.feedbacks = (db.feedbacks || []).filter((f) => String(f.id) !== String(id));
+    this.write(db);
+  }
+
+  // Home Collections ("What We Make")
+  async getHomeCollections() {
+    return [...(this.read().home_collections || [])].sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id,
+    );
+  }
+
+  async createHomeCollection(payload) {
+    const db = this.read();
+    const list = db.home_collections || [];
+    const nextId = list.reduce((m, c) => Math.max(m, Number(c.id) || 0), 0) + 1;
+    const created = {
+      id: nextId,
+      title: String(payload.title || '').trim(),
+      subtitle: String(payload.subtitle || '').trim(),
+      image_url: String(payload.image_url || '').trim(),
+      to: String(payload.to || '/commercial').trim(),
+      span: payload.span || 'md:col-span-6',
+      height: payload.height || 'h-[320px] md:h-[400px]',
+      sort_order: payload.sort_order ?? list.length,
+    };
+    db.home_collections = [...list, created];
+    this.write(db);
+    return created;
+  }
+
+  async updateHomeCollection(id, payload) {
+    const db = this.read();
+    const list = db.home_collections || [];
+    const idx = list.findIndex((c) => String(c.id) === String(id));
+    if (idx === -1) return null;
+    list[idx] = { ...list[idx], ...payload };
+    this.write(db);
+    return list[idx];
+  }
+
+  async reorderHomeCollections(orderedIds) {
+    const db = this.read();
+    const map = new Map(orderedIds.map((id, i) => [String(id), i]));
+    db.home_collections = (db.home_collections || []).map((c) => ({
+      ...c,
+      sort_order: map.has(String(c.id)) ? map.get(String(c.id)) : c.sort_order ?? 0,
+    }));
+    this.write(db);
+    return this.getHomeCollections();
+  }
+
+  async deleteHomeCollection(id) {
+    const db = this.read();
+    db.home_collections = (db.home_collections || []).filter(
+      (c) => String(c.id) !== String(id),
+    );
     this.write(db);
   }
 }
